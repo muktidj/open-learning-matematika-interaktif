@@ -1,0 +1,153 @@
+/* Tema "buku tulis": kertas kotak-kotak, tinta biru, pulpen merah, stabilo.
+   Warna bab (--bab-*) dibuat di Dasar.astro dari src/lib/bab.ts. */
+
+:root {
+  color-scheme: light dark;
+  --kertas: light-dark(#fbfcff, #121a2b);
+  --kotak: light-dark(#dfe7f5, #1c2640);
+  --tinta: light-dark(#1f3c88, #dbe4ff);
+  --pudar: light-dark(#56668f, #9eabcd);
+  --pulpen: light-dark(#d6312b, #ff7a6b);
+  --sel: light-dark(#ffffff, #18213a);
+  --benar: light-dark(#1f8a4c, #5fd68f);
+  --stabilo: light-dark(#ffd84d, #c9a42a);
+  --bayang: light-dark(#1f3c88, #000000);
+  --huruf: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --tulisan: 'Kalam', 'Comic Sans MS', cursive;
+  --r: 10px;
+}
+:root[data-tema='terang'] { color-scheme: light; }
+:root[data-tema='gelap'] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 80px; }
+body {
+  margin: 0;
+  color: var(--tinta);
+  font: 17px/1.6 var(--huruf);
+  background-color: var(--kertas);
+  background-image:
+    linear-gradient(var(--kotak) 1px, transparent 1px),
+    linear-gradient(90deg, var(--kotak) 1px, transparent 1px);
+  background-size: 24px 24px;
+  overflow-x: clip;
+}
+a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+a:hover { color: var(--pulpen); }
+h1, h2, h3 { font-family: var(--tulisan); font-weight: 700; line-height: 1.1; margin: 0 0 .4em; }
+h1 { font-size: clamp(40px, 6vw, 60px); }
+h2 { font-size: clamp(28px, 4vw, 38px); margin-top: 1.4em; }
+h3 { font-size: 24px; }
+p, li { max-width: 68ch; }
+img, svg { max-width: 100%; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--pulpen); outline-offset: 2px; }
+mark, .stabilo {
+  background: linear-gradient(100deg, transparent 2%, var(--stabilo) 4% 96%, transparent 98%);
+  color: inherit; padding: 0 .2em; font-weight: 700;
+}
+.lingkar { border: 2px solid var(--pulpen); border-radius: 45% 55% 50% 50%; padding: 0 .3em; color: var(--pulpen); font-weight: 700; }
+.pudar { color: var(--pudar); }
+.tulisan { font-family: var(--tulisan); }
+
+.halaman { max-width: 1180px; margin: 0 auto; padding: 24px max(4vw, 16px) 64px; }
+.margin-merah { border-left: 2px solid var(--pulpen); padding-left: clamp(14px, 3vw, 36px); }
+
+/* Tombol bergaya stiker */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 18px;
+  border: 2px solid var(--tinta); border-radius: var(--r);
+  background: var(--sel); color: var(--tinta);
+  font-weight: 700; text-decoration: none; cursor: pointer;
+  box-shadow: 3px 3px 0 var(--bayang);
+  transition: transform .08s, box-shadow .08s;
+}
+.btn:hover { background: var(--kotak); color: var(--tinta); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--bayang); }
+.btn.utama { background: var(--tinta); color: var(--kertas); }
+.btn.utama:hover { background: var(--pulpen); border-color: var(--pulpen); }
+.btn.kecil { min-height: 36px; padding: 0 12px; font-size: 15px; box-shadow: 2px 2px 0 var(--bayang); }
+.btn[aria-pressed='true'] { background: var(--stabilo); color: #1f3c88; }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+/* Kartu seperti kertas tempel dengan selotip */
+.kartu {
+  position: relative; background: var(--sel);
+  border: 2px solid var(--tinta); border-radius: var(--r);
+  padding: 20px; box-shadow: 4px 4px 0 var(--bayang);
+}
+.kartu.selotip::before {
+  content: ''; position: absolute; top: -12px; left: 50%; width: 90px; height: 22px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: color-mix(in srgb, var(--warna, var(--stabilo)) 70%, transparent);
+  border-left: 2px dashed color-mix(in srgb, var(--tinta) 20%, transparent);
+  border-right: 2px dashed color-mix(in srgb, var(--tinta) 20%, transparent);
+}
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 10px; border-radius: 99px; font-size: 14px; font-weight: 700;
+  border: 2px solid var(--tinta); background: var(--warna, var(--sel)); color: #1f3c88;
+  text-decoration: none; white-space: nowrap;
+}
+:root[data-tema='gelap'] .chip, .chip.netral { color: var(--tinta); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema='terang']) .chip { color: var(--tinta); } }
+
+/* Panel tempat visual interaktif ("Coba sendiri") */
+.panel-viz {
+  margin: 24px 0; padding: 20px; border: 2px dashed var(--tinta); border-radius: var(--r);
+  background: color-mix(in srgb, var(--sel) 85%, transparent);
+}
+.panel-viz > .label-viz {
+  display: inline-block; margin: -34px 0 8px; padding: 0 10px;
+  background: var(--kertas); font-family: var(--tulisan); font-weight: 700; color: var(--pulpen); font-size: 20px;
+}
+
+/* Input angka dengan tombol − dan + */
+.stepper { display: inline-flex; align-items: center; gap: 6px; }
+.stepper button {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 2px solid var(--tinta); background: var(--sel); cursor: pointer; font-size: 22px; font-weight: 700;
+}
+.stepper button:hover { background: var(--kotak); }
+.stepper input, .masukan {
+  width: 80px; height: 48px; text-align: center;
+  font: 700 26px var(--tulisan); color: var(--tinta); background: var(--kertas);
+  border: 2px solid var(--tinta); border-radius: 8px;
+}
+.masukan { width: 140px; }
+.stepper label { font-size: 14px; color: var(--pudar); }
+
+/* Kotak-kotak isi unit */
+.kotak-info { margin: 24px 0; padding: 16px 20px; border-radius: var(--r); border: 2px solid var(--tinta); background: var(--sel); }
+.kotak-info.hati-hati { border-color: var(--pulpen); }
+.kotak-info.hati-hati > :first-child::before { content: '⚠ '; color: var(--pulpen); }
+.kotak-info h3 { margin-top: 0; }
+
+.benar { color: var(--benar); font-weight: 700; }
+.salah { color: var(--pulpen); font-weight: 700; }
+
+/* Stempel karet merah */
+.stempel {
+  display: inline-block; padding: 4px 16px; border: 4px double var(--pulpen); border-radius: 8px;
+  color: var(--pulpen); font: 700 28px var(--tulisan); text-transform: uppercase; letter-spacing: 2px;
+  transform: rotate(-8deg);
+}
+.stempel.hijau { border-color: var(--benar); color: var(--benar); }
+@keyframes cap { 0% { transform: rotate(-8deg) scale(2.2); opacity: 0; } 70% { transform: rotate(-8deg) scale(.9); opacity: 1; } 100% { transform: rotate(-8deg) scale(1); } }
+.stempel.muncul { animation: cap .35s ease-out both; }
+
+/* Konfeti (lihat src/components/ui/rayakan.ts) */
+.konfeti { position: fixed; width: 10px; height: 14px; pointer-events: none; z-index: 1000; border-radius: 2px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+table { border-collapse: collapse; }
+.isi-unit table td, .isi-unit table th { border: 1.5px solid var(--kotak); padding: 6px 10px; }
+.katex { font-size: 1.1em; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,61 @@
+---
+id: operasi-desimal
+judul: "Operasi desimal"
+ringkas: "Menjumlah, mengurang, mengali, dan membagi bilangan desimal tanpa salah letak koma."
+fase: C
+topik: bilangan
+bab: desimal-persen
+menit: 12
+urutan: 30
+prasyarat: [pecahan-ke-desimal]
+mendukung: []
+penerapan: []
+status: draf
+---
+import BalokDesimal from '~/components/viz/BalokDesimal.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Di SPBU kamu melihat angka **2,5** liter dan harga per liter. Di kalkulator HP kamu mengetik
+0,5 × 0,5 dan muncul **0,25**, bukan 2,5. Kalkulatornya rusak? Tidak! Ayo cari tahu kenapa.
+
+## Konsep
+
+**Tambah dan kurang:** luruskan **koma**-nya, bukan angka paling kanan. Persepuluhan dijumlah
+dengan persepuluhan, perseratusan dengan perseratusan. Tambahkan nol bila perlu: $2{,}5 = 2{,}50$.
+
+$$2{,}50 + 1{,}35 = 3{,}85$$
+
+**Kali:** kalikan seperti bilangan bulat, lalu **hitung banyak angka di belakang koma** dari kedua
+bilangan. Itu banyak angka di belakang koma hasilnya.
+
+$$0{,}5 \times 0{,}5 = \frac{5}{10} \times \frac{5}{10} = \frac{25}{100} = 0{,}25$$
+
+**Bagi:** kalikan yang dibagi dan pembaginya dengan 10 (atau 100) sampai pembaginya bulat. Nilainya
+tidak berubah: $4{,}8 : 0{,}6 = 48 : 6 = 8$.
+
+## Coba sendiri
+
+Bandingkan 0,5 dengan 0,25. Separuh dari separuh memang lebih kecil dari separuh!
+
+<BalokDesimal client:visible a={0.5} b={0.25} pasangan={[[0.5, 0.25], [0.3, 0.09], [0.2, 0.04], [0.8, 0.64], [0.1, 0.01]]} />
+
+Pasangan di atas adalah sebuah bilangan dan hasil kali bilangan itu dengan dirinya sendiri: 0,3 × 0,3 = 0,09, 0,8 × 0,8 = 0,64. Hasil kalinya selalu menutup kotak lebih sedikit.
+
+<Kotak jenis="contoh" judul="Contoh: isi bensin">
+Misalkan harga bensin Rp10.000 per liter dan Ayah membeli 2,5 liter.
+$10.000 \times 2{,}5 = 10.000 \times 2 + 10.000 \times 0{,}5 = 20.000 + 5.000 = 25.000$.
+Jadi Ayah membayar **Rp25.000**. Cek akal sehat: 2,5 liter ada di antara 2 dan 3 liter, jadi harganya
+harus di antara Rp20.000 dan Rp30.000.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+$0{,}5 \times 0{,}5$ **bukan** 2,5. Kebiasaan "perkalian selalu membuat lebih besar" hanya berlaku
+untuk bilangan lebih dari 1. Kalau dikali bilangan antara 0 dan 1, kita mengambil **sebagian**, jadi
+hasilnya mengecil. Sebaliknya, membagi dengan 0,5 membuat hasilnya **dua kali lebih besar**:
+ada dua "setengah" di dalam 1.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['opdes-tambah', 'opdes-kali', 'opdes-bagi', 'opdes-bensin']} jumlah={6} />

@@ -1,0 +1,88 @@
+---
+import '@fontsource/kalam/400.css';
+import '@fontsource/kalam/700.css';
+import '@fontsource/atkinson-hyperlegible/400.css';
+import '@fontsource/atkinson-hyperlegible/700.css';
+import 'katex/dist/katex.min.css';
+import '~/styles/tema.css';
+import { DAFTAR_BAB } from '~/lib/bab.ts';
+
+interface Props {
+  judul: string;
+  deskripsi?: string;
+  lebar?: boolean;
+}
+const { judul, deskripsi = 'Belajar matematika lewat visual interaktif dan peta konsep yang saling terhubung.', lebar = false } = Astro.props;
+const varBab = DAFTAR_BAB.map((b) => `--bab-${b.id}:light-dark(${b.terang},${b.gelap});`).join('');
+const jalur = Astro.url.pathname;
+const menu = [
+  { href: '/', label: 'Beranda' },
+  { href: '/peta/', label: 'Peta lengkap' },
+  { href: '/peta-saya/', label: 'Peta saya' },
+  { href: '/cari/', label: 'Cari' },
+];
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{judul === 'Peta Matematika' ? judul : `${judul} · Peta Matematika`}</title>
+    <meta name="description" content={deskripsi} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style set:html={`:root{${varBab}}`}></style>
+    <script is:inline>
+      const t = localStorage.getItem('peta-matematika:tema');
+      if (t) document.documentElement.dataset.tema = t;
+    </script>
+  </head>
+  <body>
+    <a class="lompat sr-only" href="#isi">Lompat ke isi</a>
+    <header class="kepala">
+      <div class="kepala-dalam">
+        <a class="logo" href="/">
+          <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+            <circle cx="9" cy="30" r="5" fill="var(--bab-pecahan)" stroke="currentColor" stroke-width="2.5" />
+            <circle cx="31" cy="30" r="5" fill="var(--bab-desimal-persen)" stroke="currentColor" stroke-width="2.5" />
+            <circle cx="20" cy="9" r="5" fill="var(--bab-faktor)" stroke="currentColor" stroke-width="2.5" />
+            <path d="M12 26 L18 13 M22 13 L28 26 M14 30 H26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none" />
+          </svg>
+          <span>Peta Matematika</span>
+        </a>
+        <nav aria-label="Utama">
+          {menu.map((m) => (
+            <a href={m.href} aria-current={(m.href === '/' ? jalur === '/' : jalur.startsWith(m.href)) ? 'page' : undefined}>{m.label}</a>
+          ))}
+        </nav>
+        <button class="btn kecil" id="ganti-tema" type="button" aria-label="Ganti tema terang/gelap"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+      </div>
+    </header>
+    <main id="isi" class:list={['halaman', { lebar }]}>
+      <slot />
+    </main>
+    <footer class="kaki">
+      <p>Proyek open source. Kode berlisensi MIT, materi berlisensi CC BY-SA 4.0. Ada yang keliru? Bantu perbaiki lewat pull request.</p>
+    </footer>
+    <script>
+      document.getElementById('ganti-tema')?.addEventListener('click', () => {
+        const el = document.documentElement;
+        const gelapKini = el.dataset.tema ? el.dataset.tema === 'gelap' : matchMedia('(prefers-color-scheme: dark)').matches;
+        el.dataset.tema = gelapKini ? 'terang' : 'gelap';
+        localStorage.setItem('peta-matematika:tema', el.dataset.tema);
+        window.dispatchEvent(new CustomEvent('tema-berubah'));
+      });
+    </script>
+    <style>
+      .lompat:focus { position: fixed; left: 8px; top: 8px; width: auto; height: auto; clip: auto; background: var(--kertas); padding: 8px; z-index: 99; }
+      .kepala { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--kertas) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 2px solid var(--tinta); }
+      .kepala-dalam { max-width: 1180px; margin: 0 auto; padding: 8px max(4vw, 16px); display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap; }
+      .logo { display: flex; align-items: center; gap: 8px; font: 700 26px var(--tulisan); text-decoration: none; }
+      nav { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-left: auto; }
+      nav a { font-weight: 700; text-decoration: none; padding: 6px 2px; border-bottom: 3px solid transparent; }
+      nav a[aria-current='page'] { border-bottom-color: var(--pulpen); }
+      .halaman.lebar { max-width: none; }
+      .kaki { border-top: 2px dashed var(--kotak); padding: 24px max(4vw, 16px); color: var(--pudar); font-size: 15px; text-align: center; }
+      .kaki p { margin: 0 auto; }
+    </style>
+  </body>
+</html>

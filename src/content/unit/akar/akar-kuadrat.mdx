@@ -1,0 +1,64 @@
+---
+id: akar-kuadrat
+judul: "Akar kuadrat"
+ringkas: "Kebalikan dari kuadrat: dari luas persegi, cari panjang sisinya."
+fase: D
+topik: bilangan
+bab: akar
+menit: 12
+urutan: 20
+prasyarat: [kuadrat]
+mendukung: [faktorisasi-prima]
+penerapan: [menaksir-akar, teorema-pythagoras]
+status: draf
+---
+import PersegiAkar from '~/components/viz/PersegiAkar.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Lantai teras berbentuk persegi ditutup tepat **49 ubin**. Berapa ubin di tiap sisinya?
+
+## Konsep
+
+Kuadrat menjawab "sisinya 7, luasnya berapa?" **Akar kuadrat** menjawab kebalikannya:
+"luasnya 49, sisinya berapa?" Akar kuadrat ditulis dengan tanda $\sqrt{\phantom{x}}$:
+
+$$\sqrt{49} = 7 \quad \text{karena} \quad 7 \times 7 = 49$$
+
+Jadi tiap sisi teras berisi 7 ubin. Untuk bilangan besar, [faktorisasi prima](/unit/faktorisasi-prima)
+membantu: $144 = 2^4 \times 3^2 = (2^2 \times 3)^2$, jadi $\sqrt{144} = 2^2 \times 3 = 12$.
+Kepingan primanya dibagi dua kelompok yang sama.
+
+## Coba sendiri
+
+Ubah banyak ubin. Kalau ubinnya bisa disusun jadi persegi penuh, sisinya adalah akar kuadrat.
+Kalau tidak, lihat persegi terbesar yang muat dan sisa ubinnya.
+
+<PersegiAkar client:visible mode="akar" n={49} />
+
+<Kotak jenis="contoh" judul="Contoh: kebun persegi">
+Bu Ani punya kebun persegi seluas 144 m². Berapa panjang pagar yang ia butuhkan?
+Sisinya $\sqrt{144} = 12$ m (karena $12 \times 12 = 144$). Pagar mengelilingi 4 sisi:
+$4 \times 12 = 48$ m.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+**Akar tidak bisa dibagi ke penjumlahan.**
+$\sqrt{9 + 16} = \sqrt{25} = 5$, padahal $\sqrt{9} + \sqrt{16} = 3 + 4 = 7$. Hitung dulu yang
+di dalam akar!
+
+**Akar tidak selalu lebih kecil.** $\sqrt{0{,}25} = 0{,}5$, karena $0{,}5 \times 0{,}5 = 0{,}25$.
+Untuk bilangan antara 0 dan 1, akarnya justru lebih besar.
+
+**Akar bukan dibagi 2.** $\sqrt{16} = 4$, bukan 8.
+</Kotak>
+
+<Kotak jenis="info" judul="Pintu menuju Pythagoras">
+Angka 9, 16, dan 25 tadi bukan kebetulan. Segitiga siku-siku dengan sisi 3 dan 4 punya sisi
+miring $\sqrt{3^2 + 4^2} = \sqrt{25} = 5$. Inilah inti [teorema Pythagoras](/unit/teorema-pythagoras),
+yang dipakai tukang bangunan untuk memastikan sudut tembok benar-benar siku.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['akar-kuadrat', 'akar-jumlah', 'akar-desimal']} jumlah={6} />

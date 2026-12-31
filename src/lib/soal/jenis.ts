@@ -1,0 +1,50 @@
+import { bacaBilangan } from '../matematika.ts';
+
+/** Satu soal latihan. Dibuat oleh sebuah Pembangkit setiap kali latihan dimulai. */
+export interface Soal {
+  /** Pertanyaan. Teks biasa; boleh memakai "a/b" untuk pecahan. */
+  tanya: string;
+  /** Jawaban benar seperti yang ditampilkan ke siswa. */
+  jawab: string;
+  /** true bila masukan siswa benar. */
+  cocok: (masukan: string) => boolean;
+  /** Umpan balik khusus untuk jawaban salah tertentu (miskonsepsi). null = pakai umpan balik umum. */
+  petunjuk?: (masukan: string) => string | null;
+  /** Penjelasan singkat setelah menjawab (benar maupun salah). */
+  penjelasan: string;
+  /** Bila diisi, soal tampil sebagai pilihan ganda. */
+  pilihan?: string[];
+  /** Tandai sebagai soal jebakan miskonsepsi. */
+  jebakan?: boolean;
+  /** Contoh format jawaban, mis. "contoh: 3/4". */
+  format?: string;
+}
+
+/** Fungsi pembuat soal. `acak` menghasilkan bilangan di [0,1). */
+export type Pembangkit = (acak: () => number) => Soal;
+
+const EPS = 1e-9;
+
+/** Cocok bila masukan bernilai sama dengan `target` (menerima pecahan, desimal koma/titik, persen). */
+export const cocokNilai = (target: number) => (m: string) => {
+  const x = bacaBilangan(m);
+  return x !== null && Math.abs(x - target) < EPS;
+};
+
+/** Cocok bila masukan persis pecahan a/b dalam bentuk paling sederhana. */
+export const cocokPecahanSederhana = (a: number, b: number) => (m: string) =>
+  m.replace(/\s/g, '') === `${a}/${b}` || (b === 1 && m.trim() === String(a));
+
+/** Cocok bila teks sama (abaikan huruf besar/kecil dan spasi). */
+export const cocokTeks = (...benar: string[]) => (m: string) =>
+  benar.some((b) => b.trim().toLowerCase() === m.trim().toLowerCase());
+
+/** Acak urutan pilihan. */
+export function kocok<T>(acak: () => number, daftar: T[]): T[] {
+  const a = [...daftar];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(acak() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}

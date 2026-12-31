@@ -1,0 +1,64 @@
+---
+id: pembagian-mesir
+judul: "Pembagian cara Mesir kuno"
+ringkas: "Membagi dengan menggandakan pembagi sampai mendekati bilangan yang dibagi."
+fase: C
+topik: bilangan
+bab: cara-hitung
+menit: 12
+urutan: 70
+prasyarat: [perkalian-mesir, pembagian-dasar]
+mendukung: []
+penerapan: []
+status: draf
+---
+import PerkalianMesir from '~/components/viz/PerkalianMesir.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Kalau orang Mesir kuno bisa mengalikan hanya dengan menggandakan, bagaimana mereka **membagi**?
+Misalnya 91 butir telur akan dikemas ke rak berisi 7. Butuh berapa rak?
+
+## Konsep
+
+Pembagian adalah kebalikan perkalian. $91 \div 7$ bertanya: "7 dikali berapa supaya jadi 91?"
+Jadi kita gandakan **pembaginya**, 7, sampai hampir melewati 91:
+
+| kiri | kanan |
+|---|---|
+| **1** | **7** |
+| 2 | 14 |
+| **4** | **28** |
+| **8** | **56** |
+
+Sekarang pilih baris yang angka **kanannya** berjumlah 91: $56 + 28 + 7 = 91$.
+Jumlahkan angka **kirinya**: $8 + 4 + 1 = 13$. Jadi $91 \div 7 = 13$, butuh 13 rak.
+Bandingkan dengan perkalian Mesir: tabelnya sama, hanya kolom yang dicari yang bertukar.
+
+## Coba sendiri
+
+Centang baris sampai jumlah kolom kanan sedekat mungkin dengan bilangan yang dibagi,
+tanpa melewatinya. Kalau tidak pas, selisihnya adalah **sisa**. Coba $100 \div 7$.
+
+<PerkalianMesir client:visible mode="bagi" a={91} b={7} />
+
+<Kotak jenis="contoh" judul="Contoh: pembagian bersisa">
+$100 \div 7$: tabelnya 1→7, 2→14, 4→28, 8→56. Ambil yang terbesar dulu: 56 (sisa 44), 28 (sisa 16),
+14 (sisa 2). Baris 7 tidak muat lagi. Kolom kirinya $8 + 4 + 2 = 14$.
+Jadi $100 \div 7 = 14$ sisa 2. Cek: $7 \times 14 + 2 = 100$. ✓
+</Kotak>
+
+<Kotak jenis="sejarah" judul="Dari sejarah: juru tulis Ahmes">
+**Papirus Rhind** yang ditulis **Ahmes** sekitar **1550 SM** juga memuat soal pembagian, misalnya
+membagi roti untuk beberapa orang. Kalau pembagiannya tidak pas, juru tulis Mesir menuliskan sisanya
+sebagai pecahan. Jadi dari tabel menggandakan yang sederhana, orang Mesir sampai ke pecahan.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+Jangan tertukar kolomnya! Pada pembagian, yang kita cocokkan dengan 91 adalah kolom **kanan**,
+sedangkan **jawabannya ada di kolom kiri**. Kalau kamu menjawab 91, itu baru bilangan yang dibagi.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['pembagian-mesir', 'pembagian-mesir-sisa']} jumlah={5} />

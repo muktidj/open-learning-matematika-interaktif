@@ -1,0 +1,64 @@
+---
+id: faktorisasi-prima
+judul: "Faktorisasi prima (pohon faktor)"
+ringkas: "Membongkar bilangan sampai tersisa kepingan prima, memakai pohon faktor."
+fase: C
+topik: bilangan
+bab: faktor
+menit: 12
+urutan: 40
+prasyarat: [bilangan-prima]
+mendukung: [ciri-habis-dibagi]
+penerapan: [kpk, fpb, bentuk-akar]
+status: draf
+---
+import PohonFaktor from '~/components/viz/PohonFaktor.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Mainan balok bisa dibongkar sampai tinggal kepingan terkecil. Bilangan juga bisa! Kalau 72
+dibongkar terus, kepingan apa yang tersisa?
+
+## Konsep
+
+**Faktorisasi prima** berarti menulis bilangan sebagai perkalian bilangan prima saja. Caranya:
+pecah bilangan menjadi dua faktor, lalu pecah lagi faktor yang belum prima, sampai semua
+"daunnya" prima. Gambarnya mirip pohon, jadi disebut **pohon faktor**.
+
+$$72 = 8 \times 9 = 2 \times 2 \times 2 \times 3 \times 3 = 2^3 \times 3^2$$
+
+Faktor yang sama ditulis dengan **pangkat**: $2^3$ artinya tiga buah 2 dikalikan.
+Hebatnya, mulai dari pecahan mana pun, kepingan primanya **selalu sama**.
+
+## Coba sendiri
+
+Klik bilangan bergaris putus-putus untuk memecahnya. Selesaikan satu pohon, lalu tekan
+"Tanam pohon baru" dan mulai dengan pecahan yang berbeda. Apakah hasilnya berubah?
+
+<PohonFaktor client:visible n={72} />
+
+<Kotak jenis="contoh" judul="Contoh: dua pohon untuk 60">
+Pohon A: $60 = 6 \times 10 = (2 \times 3) \times (2 \times 5)$.
+Pohon B: $60 = 4 \times 15 = (2 \times 2) \times (3 \times 5)$.
+Keduanya berakhir di $2^2 \times 3 \times 5$. Untuk mencari pecahan pertama dengan cepat,
+pakai [ciri habis dibagi](/unit/ciri-habis-dibagi): 60 berakhiran 0, jadi pasti habis dibagi 10.
+</Kotak>
+
+<Kotak jenis="sejarah" judul="Satu bilangan, satu resep">
+Fakta bahwa setiap bilangan (lebih dari 1) hanya punya **satu** faktorisasi prima disebut
+**teorema dasar aritmetika**. Bentuk awal gagasan ini sudah ada di buku *Elemen* karya Euklides,
+matematikawan Yunani kuno.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+**Jangan berhenti terlalu cepat.** $72 = 8 \times 9$ benar, tapi 8 dan 9 belum prima.
+Faktorisasi prima baru selesai kalau semua kepingannya prima.
+**Pangkat bukan perkalian biasa:** $2^3 = 2 \times 2 \times 2 = 8$, bukan $2 \times 3 = 6$.
+</Kotak>
+
+Kepingan prima inilah kunci untuk [KPK](/unit/kpk), [FPB](/unit/fpb), dan nanti
+[menyederhanakan bentuk akar](/unit/bentuk-akar).
+
+## Latihan
+
+<Latihan client:visible jenis={['faktorisasi-pilih', 'faktorisasi-pangkat', 'faktorisasi-hasil']} jumlah={6} />

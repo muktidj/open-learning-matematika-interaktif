@@ -1,0 +1,61 @@
+---
+id: faktor
+judul: "Faktor"
+ringkas: "Faktor adalah bilangan yang membagi habis sebuah bilangan."
+fase: B
+topik: bilangan
+bab: faktor
+menit: 10
+urutan: 20
+prasyarat: [pembagian-dasar]
+mendukung: []
+penerapan: [bilangan-prima, fpb]
+status: draf
+---
+import FaktorPasangan from '~/components/viz/FaktorPasangan.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Kamu punya **12 kue** dan ingin menatanya di nampan dalam baris-baris yang rapi, setiap baris
+sama banyak. Ada berapa cara?
+
+## Konsep
+
+**Faktor** sebuah bilangan adalah bilangan yang **membagi habis** bilangan itu, tanpa sisa.
+$12 : 3 = 4$ tanpa sisa, jadi 3 adalah faktor 12. Dan karena $3 \times 4 = 12$, maka 4 juga
+faktor 12. Faktor selalu datang **berpasangan**:
+
+$$12 = 1 \times 12 = 2 \times 6 = 3 \times 4$$
+
+Jadi faktor 12 ada enam: 1, 2, 3, 4, 6, 12. Angka 1 dan bilangan itu sendiri **selalu** termasuk
+faktor. Setiap pasangan faktor adalah satu cara menata kue menjadi persegi panjang.
+
+## Coba sendiri
+
+Ubah banyak ubin per baris. Kalau semua baris penuh, kamu menemukan sepasang faktor. Kalau ada
+baris yang bolong, bilangan itu bukan faktor. Tekan ▶ untuk mencoba semua.
+
+<FaktorPasangan client:visible n={12} />
+
+Coba 16 atau 36: ada pasangan yang kembar ($4 \times 4$, $6 \times 6$), sehingga banyak faktornya
+ganjil. Coba juga 7 atau 13: hanya bisa satu baris!
+
+<Kotak jenis="contoh" judul="Contoh: kursi lomba 17-an">
+Panitia lomba 17 Agustus ingin menata **24 kursi** dalam barisan rapi. Cari pasangannya dari yang
+kecil: $1 \times 24$, $2 \times 12$, $3 \times 8$, $4 \times 6$. Setelah 4, pasangan berikutnya
+adalah $6 \times 4$, yang sudah ketemu. Berhenti di sini!
+Faktor 24: **1, 2, 3, 4, 6, 8, 12, 24** (delapan faktor).
+</Kotak>
+
+<Kotak jenis="hati-hati">
+Jangan lupa **1 dan bilangan itu sendiri**. Faktor 12 ada enam, bukan empat.
+Ingat juga: faktor selalu **lebih kecil atau sama** dengan bilangannya (4 adalah faktor 12),
+sedangkan [kelipatan](/unit/kelipatan) selalu lebih besar atau sama (24 adalah kelipatan 12).
+</Kotak>
+
+Bilangan yang faktornya hanya dua punya nama istimewa: [bilangan prima](/unit/bilangan-prima).
+Dan faktor yang dimiliki dua bilangan sekaligus akan membawamu ke [FPB](/unit/fpb).
+
+## Latihan
+
+<Latihan client:visible jenis={['faktor-banyak', 'faktor-pasangan', 'faktor-pilih']} jumlah={6} />

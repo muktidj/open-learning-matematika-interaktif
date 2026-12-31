@@ -1,0 +1,63 @@
+---
+id: bentuk-akar
+judul: "Menyederhanakan bentuk akar"
+ringkas: "Menulis √12 sebagai 2√3 dengan mencari faktor kuadrat."
+fase: E
+topik: bilangan
+bab: akar
+menit: 15
+urutan: 40
+prasyarat: [akar-kuadrat, faktorisasi-prima]
+mendukung: []
+penerapan: []
+status: draf
+---
+import BentukAkar from '~/components/viz/BentukAkar.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Kalkulator bilang $\sqrt{72} \approx 8{,}485281\ldots$ dan angkanya tidak pernah berhenti.
+Matematikawan lebih suka menulis $6\sqrt{2}$: pendek, dan **tepat**. Dari mana angka 6 itu?
+
+## Konsep
+
+Akar dari perkalian boleh dipecah: $\sqrt{a \times b} = \sqrt{a} \times \sqrt{b}$.
+Triknya, pecah bilangan di dalam akar menjadi **bilangan kuadrat terbesar** kali sisanya:
+
+$$\sqrt{72} = \sqrt{36 \times 2} = \sqrt{36} \times \sqrt{2} = 6\sqrt{2}$$
+
+Artinya, 72 ubin bisa disusun menjadi **2 persegi** berukuran 6 × 6. Bentuk $6\sqrt{2}$ sudah
+**paling sederhana** karena angka di dalam akar, 2, tidak punya faktor kuadrat lagi.
+
+## Coba sendiri
+
+Pilih bilangan kuadrat yang membagi habis. Lihat ubinnya tersusun menjadi beberapa persegi
+yang sama. Coba pilih yang kecil dulu, lalu yang terbesar. Mana yang paling sederhana?
+
+<BentukAkar client:visible n={72} />
+
+## Cara pohon faktor
+
+Pakai [faktorisasi prima](/unit/faktorisasi-prima). Setiap **pasangan** prima yang kembar
+boleh keluar dari akar sebagai satu bilangan:
+
+$$\sqrt{200} = \sqrt{2 \times 2 \times 2 \times 5 \times 5} = 2 \times 5 \times \sqrt{2} = 10\sqrt{2}$$
+
+<Kotak jenis="contoh" judul="Contoh: diagonal ubin">
+Sebuah ubin persegi bersisi 1 jengkal. Panjang diagonalnya ternyata $\sqrt{2}$ jengkal (nanti
+kamu buktikan dengan [teorema Pythagoras](/unit/teorema-pythagoras)). Kalau ubinnya bersisi
+6 jengkal, diagonalnya $\sqrt{72} = 6\sqrt{2}$ jengkal, yaitu 6 kali diagonal ubin kecil.
+Bentuk akar membuat hubungan ini langsung terlihat.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+**Pakai faktor kuadrat yang terbesar.** $\sqrt{72} = \sqrt{4 \times 18} = 2\sqrt{18}$ memang
+benar nilainya, tapi belum selesai: $18 = 9 \times 2$ masih punya faktor kuadrat.
+
+**Perkalian boleh dipecah, penjumlahan tidak.** $\sqrt{9 \times 16} = 3 \times 4 = 12$ benar,
+tapi $\sqrt{9 + 16} = \sqrt{25} = 5$, bukan $3 + 4$.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['bentuk-akar', 'bentuk-akar-luar', 'akar-jumlah']} jumlah={6} />

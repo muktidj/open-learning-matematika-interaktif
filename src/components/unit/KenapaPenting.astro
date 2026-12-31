@@ -1,0 +1,31 @@
+---
+import { lapisanKeDepan, type Graf } from '~/lib/graf.ts';
+interface Props { graf: Graf; id: string; }
+const { graf, id } = Astro.props;
+const simpul = new Map(graf.simpul.map((s) => [s.id, s]));
+const lapisan = lapisanKeDepan(graf, id, 3);
+const judulLapisan = ['Langsung dipakai di', 'Lalu membuka jalan ke', 'Sampai ke'];
+---
+{lapisan.length > 0 ? (
+  <div class="kp">
+    {lapisan.map((l, i) => (
+      <div class="kp-kolom">
+        <small>{judulLapisan[i]}</small>
+        {l.map((u) => {
+          const s = simpul.get(u)!;
+          return s.status === 'segera'
+            ? <span class="chip" style={`--warna:var(--bab-${s.bab})`} title="Segera hadir">🔒 {s.judul}</span>
+            : <a class="chip" href={`/unit/${s.id}/`} style={`--warna:var(--bab-${s.bab})`}>{s.judul}</a>;
+        })}
+      </div>
+    ))}
+  </div>
+) : (
+  <p class="pudar">Unit ini adalah ujung jalur untuk sekarang. Unit lanjutan akan menyusul.</p>
+)}
+<style>
+  .kp { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 12px; }
+  .kp-kolom { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 180px; padding-right: 28px; position: relative; }
+  .kp-kolom:not(:last-child)::after { content: '→'; position: absolute; right: 4px; top: 40%; font: 700 24px var(--tulisan); color: var(--pulpen); }
+  .kp-kolom small { color: var(--pudar); }
+</style>
