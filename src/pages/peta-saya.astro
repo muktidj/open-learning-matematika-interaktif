@@ -1,0 +1,11 @@
+---
+import Dasar from '~/layouts/Dasar.astro';
+import PetaSaya from '~/components/peta/PetaSaya.tsx';
+import { ambilGraf } from '~/lib/data-graf.ts';
+const graf = await ambilGraf();
+---
+<Dasar judul="Peta saya">
+  <h1>Peta saya</h1>
+  <p class="pudar">Ini perjalananmu. Kotak di tengah adalah fokusmu. Kiri: yang dibutuhkan sebelumnya. Kanan: yang akan terbuka. Klik kotak mana pun untuk berpindah fokus.</p>
+  <PetaSaya client:only="react" graf={graf} />
+</Dasar>

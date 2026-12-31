@@ -1,0 +1,74 @@
+---
+id: ciri-habis-dibagi
+judul: "Ciri habis dibagi"
+ringkas: "Mengetahui apakah sebuah bilangan habis dibagi 2, 3, 4, 5, 6, 9, 10, atau 11 tanpa membagi."
+fase: C
+topik: bilangan
+bab: cara-hitung
+menit: 12
+urutan: 90
+prasyarat: [pembagian-dasar]
+mendukung: []
+penerapan: [faktorisasi-prima, menyederhanakan-pecahan]
+status: draf
+---
+import CiriHabisDibagi from '~/components/viz/CiriHabisDibagi.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Ada 126 permen. Bisakah dibagi rata ke 9 anak, tanpa sisa? Kamu bisa langsung tahu jawabannya
+dalam dua detik, **tanpa membagi**. Caranya: lihat digit-digitnya saja.
+
+## Konsep
+
+Setiap pembagi punya **ciri** yang bisa dilihat dari digitnya:
+
+| Habis dibagi | Cirinya |
+|---|---|
+| 2 | digit terakhir genap (0, 2, 4, 6, 8) |
+| 3 | jumlah semua digit habis dibagi 3 |
+| 4 | dua digit terakhir habis dibagi 4 |
+| 5 | digit terakhir 0 atau 5 |
+| 6 | habis dibagi 2 **dan** habis dibagi 3 |
+| 9 | jumlah semua digit habis dibagi 9 |
+| 10 | digit terakhir 0 |
+| 11 | selisih jumlah digit posisi ganjil dan genap (dihitung dari kanan) habis dibagi 11 |
+
+Untuk 126: $1 + 2 + 6 = 9$, dan 9 habis dibagi 9. Jadi 126 permen bisa dibagi rata ke 9 anak
+(masing-masing 14).
+
+## Coba sendiri
+
+Ketik bilangan apa saja. Kartu yang menyala menunjukkan pembagi yang cocok, lengkap dengan
+alasannya.
+
+<CiriHabisDibagi client:visible n={126} />
+
+<Kotak jenis="info" judul="Kenapa ciri 3 dan 9 berlaku?">
+Rahasianya: $10 = 9 + 1$. Akibatnya $100 = 99 + 1$, $1000 = 999 + 1$, dan seterusnya.
+
+$$126 = 1 \times 100 + 2 \times 10 + 6 = \underbrace{1 \times 99 + 2 \times 9}_{\text{pasti habis dibagi 9}} + \underbrace{1 + 2 + 6}_{\text{jumlah digit}}$$
+
+Bagian pertama selalu habis dibagi 9 (dan juga 3). Jadi tinggal dicek **jumlah digitnya**.
+Kalau jumlah digit habis dibagi 9, bilangannya habis dibagi 9. Begitu juga untuk 3.
+</Kotak>
+
+<Kotak jenis="contoh" judul="Contoh: tahun 2024">
+- ÷2: digit terakhir 4, genap. ✓
+- ÷4: dua digit terakhir 24, dan $24 = 4 \times 6$. ✓
+- ÷3: $2 + 0 + 2 + 4 = 8$, tidak habis dibagi 3. ✗
+- ÷11: posisi ganjil dari kanan $4 + 0 = 4$, posisi genap $2 + 2 = 4$, selisih 0. ✓ ($2024 = 11 \times 184$)
+</Kotak>
+
+<Kotak jenis="hati-hati">
+**"Bilangan genap pasti habis dibagi 4."** Tidak! 18 genap, tapi $18 \div 4 = 4$ sisa 2.
+Genap hanya menjamin habis dibagi 2. Untuk 4, lihat **dua digit terakhir**.
+
+**"Jumlah digit habis dibagi 3, berarti habis dibagi 9."** Tidak selalu. 1.236 punya jumlah digit
+12: habis dibagi 3, tapi tidak habis dibagi 9. Sebaliknya selalu benar: yang habis dibagi 9 pasti
+habis dibagi 3.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['ciri-pilih', 'ciri-genap-4', 'ciri-3-9', 'ciri-digit-hilang']} jumlah={6} />

@@ -1,0 +1,57 @@
+---
+id: nilai-tempat-desimal
+judul: "Persepuluhan dan perseratusan"
+ringkas: "Angka di belakang koma adalah persepuluhan, perseratusan, dan seterusnya."
+fase: C
+topik: bilangan
+bab: desimal-persen
+menit: 10
+urutan: 10
+prasyarat: [makna-pecahan]
+mendukung: []
+penerapan: [pecahan-ke-desimal, menaksir-akar]
+status: draf
+---
+import GarisDesimal from '~/components/viz/GarisDesimal.tsx';
+import BalokDesimal from '~/components/viz/BalokDesimal.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Nilai rapor Sinta **8,75**, nilai Dodi **8,8**. Dodi bilang, "Angka Sinta ada 75-nya, pasti lebih
+besar!" Benarkah? Untuk menjawabnya, kita perlu tahu arti angka-angka **di belakang koma**.
+
+## Konsep
+
+Angka di belakang koma adalah potongan-potongan dari 1. Angka pertama setelah koma menghitung
+**persepuluhan** (1 dibagi 10), angka kedua **perseratusan** (1 dibagi 100), angka ketiga
+**perseribuan**. Setiap kali bergeser satu tempat ke kanan, nilainya jadi 10 kali lebih kecil.
+
+$$0{,}375 = \frac{3}{10} + \frac{7}{100} + \frac{5}{1000}$$
+
+Jadi pada 8,8 angka 8 setelah koma bernilai $\frac{8}{10}$, sedangkan pada 8,75 angka 7 bernilai
+$\frac{7}{10}$. Delapan persepuluhan lebih banyak dari tujuh persepuluhan: **nilai Dodi yang lebih besar**.
+
+## Coba sendiri
+
+Garis 0 sampai 1 ini dibagi 10. Klik satu bagian untuk **memperbesarnya**: bagian itu ternyata
+bisa dibagi 10 lagi, lalu 10 lagi. Perhatikan tabel nilai tempat menyala mengikuti zoom.
+
+<GarisDesimal client:visible nilai={0.375} />
+
+<Kotak jenis="contoh" judul="Contoh: berat di timbangan">
+Timbangan dapur menunjukkan **1,25 kg** tepung. Artinya 1 kg utuh, ditambah **2 persepuluhan**
+(0,2 kg = 200 gram), ditambah **5 perseratusan** (0,05 kg = 50 gram). Totalnya 1 kg + 250 gram.
+</Kotak>
+
+<Kotak jenis="hati-hati" judul="Hati-hati: angka lebih panjang belum tentu lebih besar">
+Banyak yang mengira $0{,}125 > 0{,}25$ karena "125 lebih besar dari 25". Padahal yang dibandingkan
+duluan adalah **persepuluhan**: 0,**1**25 punya 1 persepuluhan, 0,**2**5 punya 2 persepuluhan.
+Cara aman: samakan banyak angkanya dengan menambah nol di belakang, $0{,}25 = 0{,}250$, lalu
+bandingkan 250 dengan 125. Lihat sendiri dengan balok di bawah.
+</Kotak>
+
+<BalokDesimal client:visible a={0.25} b={0.125} />
+
+## Latihan
+
+<Latihan client:visible jenis={['desimal-nilai-angka', 'desimal-dari-perseratus', 'desimal-bandingkan']} jumlah={6} />

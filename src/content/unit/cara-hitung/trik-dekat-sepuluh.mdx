@@ -1,0 +1,63 @@
+---
+id: trik-dekat-sepuluh
+judul: "Trik Weda: kali bilangan dekat 10 dan 100"
+ringkas: "Mengalikan 97 × 96 di kepala dengan melihat selisihnya dari 100."
+fase: C
+topik: bilangan
+bab: cara-hitung
+menit: 12
+urutan: 50
+prasyarat: [perkalian-dasar]
+mendukung: [perkalian-luas]
+penerapan: [kuadrat]
+status: draf
+---
+import TrikHitung from '~/components/viz/TrikHitung.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Coba tebak: berapa $97 \times 96$? Kebanyakan orang langsung mencari kertas. Padahal ada trik yang
+membuatnya bisa dihitung di kepala dalam hitungan detik: jawabannya **9312**.
+
+## Konsep
+
+Kuncinya: lihat **seberapa jauh** setiap bilangan dari 100 (atau dari 10).
+97 kurang 3 dari 100, dan 96 kurang 4.
+
+1. **Silang**: kurangi salah satu bilangan dengan selisih bilangan yang lain: $97 - 4 = 93$.
+2. **Kalikan selisihnya**: $3 \times 4 = 12$.
+3. **Tempel**: $93$ dan $12$ menjadi $9312$.
+
+Dalam bahasa aljabar, untuk basis $B$ dan selisih $d_a = a - B$, $d_b = b - B$:
+
+$$a \times b = (a + d_b) \times B + d_a \times d_b$$
+
+## Coba sendiri
+
+Ganti angkanya dan buka langkahnya satu per satu. Pilih **Dekat 10** lalu buka bagian
+"Kenapa trik ini benar?" untuk melihat gambarnya.
+
+<TrikHitung client:visible trik="dekat-sepuluh" a={97} b={96} />
+
+<Kotak jenis="contoh" judul="Contoh: di atas 10">
+$12 \times 13$: selisihnya $+2$ dan $+3$. Silang: $12 + 3 = 15$, jadi 15 puluhan.
+Kali selisih: $2 \times 3 = 6$. Hasilnya $150 + 6 = 156$.
+Ini sama persis dengan cara kotak: petak $10 \times 10$, dua pita, dan satu pojok kecil.
+</Kotak>
+
+<Kotak jenis="sejarah" judul="Dari sejarah: Matematika Weda">
+Trik ini berasal dari buku **Matematika Weda** (*Vedic Mathematics*) karya **Bharati Krishna Tirtha**,
+terbit tahun 1965. Buku itu menyusun aturan-aturan singkat yang disebut *sutra*. Trik ini memakai sutra
+***Nikhilam***, yang kira-kira berarti "semua dari 9 dan yang terakhir dari 10": cara cepat mencari
+selisih dari 10, 100, 1000.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+Untuk basis 100, bagian kanan harus **dua angka**. $97 \times 98$: silang $97 - 2 = 95$, kali selisih
+$3 \times 2 = 6$. Hasilnya bukan $956$, melainkan $95|06 = 9506$. Basis 100 punya dua nol, jadi
+bagian kanannya juga dua tempat.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['trik-dekat-sepuluh-100', 'trik-dekat-sepuluh-10', 'trik-dekat-sepuluh-tempel']} jumlah={5} />

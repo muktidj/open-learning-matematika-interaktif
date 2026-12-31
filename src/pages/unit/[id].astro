@@ -1,0 +1,95 @@
+---
+import { render } from 'astro:content';
+import Dasar from '~/layouts/Dasar.astro';
+import { semuaUnit, ambilGraf } from '~/lib/data-graf.ts';
+import { keDepan } from '~/lib/graf.ts';
+import { INFO_BAB, NAMA_FASE } from '~/lib/bab.ts';
+import SebelumMulai from '~/components/unit/SebelumMulai.tsx';
+import TombolPaham from '~/components/unit/TombolPaham.tsx';
+import Berikutnya from '~/components/unit/Berikutnya.tsx';
+import KenapaPenting from '~/components/unit/KenapaPenting.astro';
+
+export async function getStaticPaths() {
+  const units = await semuaUnit();
+  return units.map((entry) => ({ params: { id: entry.data.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const u = entry.data;
+const { Content } = await render(entry);
+const graf = await ambilGraf();
+const simpul = new Map(graf.simpul.map((s) => [s.id, s]));
+const prasyarat = u.prasyarat.map((p) => ({ id: p, judul: simpul.get(p)?.judul ?? p }));
+const pendukung = u.mendukung.map((p) => simpul.get(p)).filter(Boolean);
+const tetangga = keDepan(graf, u.id).map((s) => simpul.get(s.ke)!);
+const bab = INFO_BAB[u.bab];
+const segera = u.status === 'segera';
+---
+<Dasar judul={u.judul} deskripsi={u.ringkas}>
+  <article class="unit margin-merah" style={`--warna:var(--bab-${u.bab})`} data-pagefind-body>
+    <header class="unit-kepala">
+      <div class="meta">
+        <a class="chip" href={`/#bab-${u.bab}`} style={`--warna:var(--bab-${u.bab})`}>{bab.nama}</a>
+        <span class="chip netral">Fase {u.fase} · {NAMA_FASE[u.fase]}</span>
+        <span class="chip netral">± {u.menit} menit</span>
+        {u.status === 'draf' && <span class="chip netral" title="Materi ini masih draf dan belum ditinjau guru">draf</span>}
+      </div>
+      <h1><span class="judul-stabilo">{u.judul}</span></h1>
+      <p class="ringkas">{u.ringkas}</p>
+    </header>
+
+    {segera ? (
+      <section class="kartu selotip segera">
+        <p class="stempel">Segera hadir</p>
+        <p>Unit ini belum ditulis. Kamu bisa membantu menulisnya. Lihat <code>docs/SPEC.md</code> di repositori.</p>
+      </section>
+    ) : (
+      <>
+        <section class="kartu selotip sebelum" aria-labelledby="judul-sebelum">
+          <h2 id="judul-sebelum" class="h-kecil">Sebelum mulai</h2>
+          <SebelumMulai client:idle prasyarat={prasyarat} />
+          {pendukung.length > 0 && (
+            <p class="pudar pendukung">Membantu juga: {pendukung.map((p, i) => <>{i > 0 && ', '}<a href={`/unit/${p!.id}/`}>{p!.judul}</a></>)}</p>
+          )}
+        </section>
+
+        <div class="isi-unit">
+          <Content />
+        </div>
+
+        <section class="paham kartu">
+          <h2 class="h-kecil">Sudah paham?</h2>
+          <p>Tandai unit ini. Unit-unit sesudahnya akan terbuka di <a href="/peta-saya/">Peta saya</a>.</p>
+          <TombolPaham client:idle id={u.id} />
+        </section>
+      </>
+    )}
+
+    <section aria-labelledby="judul-penting">
+      <h2 id="judul-penting">Kenapa ini penting?</h2>
+      <KenapaPenting graf={graf} id={u.id} />
+    </section>
+
+    {tetangga.length > 0 && (
+      <section aria-labelledby="judul-berikut">
+        <h2 id="judul-berikut">Berikutnya</h2>
+        <Berikutnya client:visible tetangga={tetangga} />
+      </section>
+    )}
+  </article>
+</Dasar>
+
+<style>
+  .unit { max-width: 860px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .judul-stabilo { background: linear-gradient(100deg, transparent 1%, color-mix(in srgb, var(--warna) 75%, transparent) 3% 97%, transparent 99%) 0 70% / 100% 45% no-repeat; padding: 0 .1em; }
+  .ringkas { font-size: 20px; color: var(--pudar); }
+  .sebelum { margin: 32px 0; --warna: var(--bab-dasar); }
+  .h-kecil { font-size: 26px; margin-top: 0; }
+  .pendukung { font-size: 15px; margin-bottom: 0; }
+  .paham { margin: 48px 0 16px; border-color: var(--benar); }
+  .segera { margin: 32px 0; text-align: center; }
+  .isi-unit :global(h2) { position: relative; }
+  .isi-unit :global(h2)::before { content: '✎'; position: absolute; left: -1.3em; color: var(--pulpen); font-size: .7em; top: .2em; }
+  @media (max-width: 700px) { .isi-unit :global(h2)::before { display: none; } }
+</style>

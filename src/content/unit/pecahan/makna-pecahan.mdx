@@ -1,0 +1,56 @@
+---
+id: makna-pecahan
+judul: "Makna pecahan"
+ringkas: "Pecahan menyatakan bagian dari keseluruhan yang dibagi sama besar."
+fase: A
+topik: bilangan
+bab: pecahan
+menit: 10
+urutan: 10
+prasyarat: []
+mendukung: []
+penerapan: [pecahan-garis-bilangan]
+status: draf
+---
+import BatangPecahan from '~/components/viz/BatangPecahan.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Satu martabak manis dipotong **8** sama besar. Kamu makan **3** potong. Berapa bagian martabak
+yang masuk ke perutmu? Bukan "3", karena 3 potong dari martabak kecil beda dengan 3 potong dari
+loyang raksasa. Kita butuh bilangan yang bercerita tentang **bagian dari keseluruhan**.
+
+## Konsep
+
+Pecahan ditulis $\frac{a}{b}$. Angka bawah, **penyebut** ($b$), menyebut keseluruhan dibagi
+menjadi berapa bagian **sama besar**. Angka atas, **pembilang** ($a$), membilang berapa bagian yang
+kita ambil.
+
+$$\frac{3}{8} \;=\; \text{3 dari 8 potong yang sama besar}$$
+
+Kata kuncinya: **sama besar**. Tanpa itu, pecahan tidak ada artinya. Kalau pembilangnya lebih besar
+dari penyebut, misalnya $\frac{11}{8}$, artinya kita butuh lebih dari satu martabak.
+
+## Coba sendiri
+
+Ubah pembilang dan penyebut, atau klik potongan untuk mengarsirnya. Coba juga ganti ke bentuk
+lingkaran supaya mirip martabak sungguhan.
+
+<BatangPecahan client:visible a={3} b={8} bentuk="lingkaran" benda="martabak" />
+
+<Kotak jenis="contoh" judul="Contoh: cokelat batangan">
+Cokelat batangan punya **12** kotak kecil. Kamu makan **5** kotak, jadi kamu makan
+$\frac{5}{12}$ cokelat. Sisanya $12 - 5 = 7$ kotak, yaitu $\frac{7}{12}$ cokelat.
+Perhatikan: $\frac{5}{12} + \frac{7}{12} = \frac{12}{12}$, satu cokelat utuh.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+"Aku potong kue jadi 3, aku ambil satu, berarti aku dapat $\frac{1}{3}$." Belum tentu! Kalau
+potongannya besar-kecil, yang paling besar **lebih** dari $\frac{1}{3}$. Pecahan $\frac{1}{3}$
+hanya berlaku bila ketiga bagian **sama besar**. Karena itu juga, $\frac{1}{3}$ martabak kecil
+tidak sama banyak dengan $\frac{1}{3}$ martabak jumbo: keseluruhannya harus sama.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['makna-pecahan-bagian', 'makna-pecahan-sisa', 'makna-pecahan-adil']} jumlah={5} />

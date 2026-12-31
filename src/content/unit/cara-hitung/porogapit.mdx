@@ -1,0 +1,74 @@
+---
+id: porogapit
+judul: "Pembagian bersusun (porogapit)"
+ringkas: "Membagi bilangan besar sedikit demi sedikit, dari digit paling kiri."
+fase: C
+topik: bilangan
+bab: cara-hitung
+menit: 15
+urutan: 80
+prasyarat: [pembagian-dasar]
+mendukung: []
+penerapan: [pecahan-ke-desimal]
+status: draf
+---
+import Porogapit from '~/components/viz/Porogapit.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Panitia lomba 17 Agustus punya 612 bungkus kerupuk untuk dibagi rata ke 6 RT. Berapa bungkus
+untuk tiap RT? Mengurangi 6 berkali-kali sampai habis bisa, tapi butuh 102 kali! Ada cara yang
+jauh lebih cerdas.
+
+## Konsep
+
+**Porogapit** (pembagian bersusun) adalah pengurangan berulang yang dilakukan secara cerdas:
+alih-alih mengurangi 6 satu per satu, kita mengurangi **sebanyak mungkin sekaligus**, mulai dari
+nilai tempat terbesar.
+
+Pembagi ditulis di kiri, lalu tanda **)** dan garis di atas bilangan yang dibagi. Hasil ditulis
+di atas garis. Kerjakan dari digit paling kiri dengan empat langkah yang diulang:
+
+1. **Bagi**: berapa kali pembagi muat? Tulis di atas.
+2. **Kali**: kalikan angka itu dengan pembagi, tulis di bawah.
+3. **Kurang**: kurangkan. Sisanya pasti lebih kecil dari pembagi.
+4. **Turunkan**: turunkan digit berikutnya, lalu ulang dari langkah 1.
+
+Kalau digit sudah habis, angka terakhir hasil pengurangan adalah **sisa**.
+
+## Coba sendiri
+
+Tekan **Maju ▶** satu per satu dan baca penjelasannya. Perhatikan langkah ketika bilangannya
+lebih kecil dari pembagi.
+
+<Porogapit client:visible a={612} b={6} />
+
+Coba juga $1035 \div 5$, $749 \div 7$, atau pembagi dua digit seperti $864 \div 24$.
+
+<Kotak jenis="contoh" judul="Contoh: kerupuk untuk 6 RT">
+$612 \div 6$:
+
+- 6 ÷ 6 = **1**. $1 \times 6 = 6$, $6 - 6 = 0$. Turunkan 1.
+- 1 ÷ 6 = **0** (1 terlalu kecil). $0 \times 6 = 0$, $1 - 0 = 1$. Turunkan 2, jadi 12.
+- 12 ÷ 6 = **2**. $2 \times 6 = 12$, $12 - 12 = 0$.
+
+Tiap RT mendapat **102** bungkus. Cek: $6 \times 102 = 612$. ✓
+</Kotak>
+
+<Kotak jenis="contoh" judul="Contoh: ada sisanya">
+Ada 437 butir telur, dikemas ke rak berisi 30. $437 \div 30 = 14$ sisa $17$, karena
+$30 \times 14 = 420$ dan $437 - 420 = 17$. Jadi ada 14 rak penuh dan 17 butir tersisa.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+**Lupa menulis 0 di hasil.** Pada $612 \div 6$, ada langkah "1 dibagi 6" yang hasilnya 0.
+Kalau 0 itu tidak ditulis, hasilnya jadi 12, padahal $6 \times 12 = 72$, jauh dari 612.
+Setiap kali kamu menurunkan satu digit, **harus ada satu angka baru di hasil**, termasuk 0.
+
+**Sisa lebih besar dari pembagi.** Kalau sisa pengurangan masih lebih besar atau sama dengan
+pembagi, berarti angka hasilmu kekecilan. Naikkan satu.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['porogapit-hasil', 'porogapit-nol', 'porogapit-sisa']} jumlah={5} />

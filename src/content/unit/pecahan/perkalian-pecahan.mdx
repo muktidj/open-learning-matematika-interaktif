@@ -1,0 +1,65 @@
+---
+id: perkalian-pecahan
+judul: "Kali pecahan"
+ringkas: "Mengalikan pecahan berarti mengambil bagian dari bagian."
+fase: C
+topik: bilangan
+bab: pecahan
+menit: 12
+urutan: 90
+prasyarat: [makna-pecahan]
+mendukung: [perkalian-luas]
+penerapan: [pembagian-pecahan, persen-dari-bilangan]
+status: draf
+---
+import HitungPecahan from '~/components/viz/HitungPecahan.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Resep kue butuh $\frac{3}{4}$ gelas gula. Kamu cuma mau membuat **setengah** resep. Berapa gelas
+gula yang perlu kamu takar? Kamu sedang mencari $\frac{1}{2}$ **dari** $\frac{3}{4}$, dan kata
+"dari" itu sebenarnya adalah perkalian.
+
+## Konsep
+
+$\frac{a}{b} \times \frac{c}{d}$ artinya "ambil $\frac{a}{b}$ bagian dari $\frac{c}{d}$". Gambarlah
+dengan **model luas**: persegi satu utuh dibagi $d$ kolom (warnai $c$ kolom), lalu dibagi $b$ baris
+(warnai $a$ baris). Kotak yang kena dua warna adalah hasilnya: ada $a \times c$ kotak, dari
+$b \times d$ kotak dalam satu utuh.
+
+$$\frac{a}{b} \times \frac{c}{d} = \frac{a \times c}{b \times d} \qquad \frac{1}{2} \times \frac{3}{4} = \frac{3}{8}$$
+
+Atas kali atas, bawah kali bawah. Tidak perlu menyamakan penyebut! Model luas ini sama dengan
+[perkalian cara kotak](/unit/perkalian-luas/) untuk bilangan bulat.
+
+## Coba sendiri
+
+Tekan **Langkah berikutnya**: kolom merah muda dulu, lalu baris biru. Irisannya ditandai stabilo
+dan garis merah.
+
+<HitungPecahan client:visible op="×" a={1} b={2} c={3} d={4} />
+
+<Kotak jenis="contoh" judul="Contoh: sisa martabak">
+Tersisa $\frac{1}{2}$ martabak. Kakak makan $\frac{2}{3}$ dari sisa itu. Berapa bagian martabak
+utuh yang kakak makan?
+
+$$\frac{2}{3} \times \frac{1}{2} = \frac{2}{6} = \frac{1}{3}$$
+
+FPB(2, 6) = 2, jadi kakak makan $\frac{1}{3}$ martabak utuh.
+</Kotak>
+
+<Kotak jenis="contoh" judul="Contoh: pecahan kali bilangan bulat">
+$\frac{3}{4}$ dari 20 kue lapis: $\frac{3}{4} \times 20 = \frac{3 \times 20}{4} = \frac{60}{4} = 15$ kue.
+Bilangan bulat 20 sama dengan $\frac{20}{1}$.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+"Perkalian selalu membuat bilangan lebih besar." Itu hanya benar untuk pengali lebih dari 1.
+$\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$, lebih **kecil** dari $\frac{1}{2}$, karena kita
+mengambil setengah dari setengah. Aturannya: dikali bilangan kurang dari 1, hasilnya mengecil;
+dikali bilangan lebih dari 1, hasilnya membesar.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['kali-pecahan', 'kali-membesar', 'kali-cerita']} jumlah={5} />
