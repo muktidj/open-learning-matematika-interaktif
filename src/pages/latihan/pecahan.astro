@@ -1,0 +1,16 @@
+---
+import Dasar from '~/layouts/Dasar.astro';
+import Arena from '~/components/latihan/Arena.tsx';
+import TombolSaran from '~/components/unit/TombolSaran.astro';
+import { ARENA } from '~/lib/arena/index.ts';
+const a = ARENA.pecahan;
+---
+<Dasar judul={a.judul} deskripsi={a.ajakan}>
+  <div class="margin-merah" style="--warna:var(--bab-pecahan)">
+    <a class="chip" href="/#bab-pecahan" style="--warna:var(--bab-pecahan)">Pecahan</a>
+    <h1>{a.judul}</h1>
+    <p class="pudar">{a.ajakan} Rekor runtunan benarmu tersimpan di browser ini.</p>
+    <Arena client:load bab="pecahan" />
+    <TombolSaran halaman="/latihan/pecahan/" judul={a.judul} />
+  </div>
+</Dasar>

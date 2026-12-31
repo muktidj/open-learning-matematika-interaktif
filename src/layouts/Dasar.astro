@@ -19,6 +19,7 @@ const menu = [
   { href: '/', label: 'Beranda' },
   { href: '/peta/', label: 'Peta lengkap' },
   { href: '/peta-saya/', label: 'Peta saya' },
+  { href: '/latihan/', label: 'Latihan' },
   { href: '/cari/', label: 'Cari' },
 ];
 ---
@@ -61,7 +62,7 @@ const menu = [
       <slot />
     </main>
     <footer class="kaki">
-      <p>Proyek open source. Kode berlisensi MIT, materi berlisensi CC BY-SA 4.0. Ada yang keliru? Bantu perbaiki lewat pull request.</p>
+      <p>Proyek open source. Kode berlisensi MIT, materi berlisensi CC BY-SA 4.0. Ada yang keliru atau punya ide? <a href="/saran/">Kirim saran</a>.</p>
     </footer>
     <script>
       document.getElementById('ganti-tema')?.addEventListener('click', () => {

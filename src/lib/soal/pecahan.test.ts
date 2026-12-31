@@ -98,4 +98,119 @@ describe('pembangkit soal pecahan', () => {
       expect(t.cocok(t.jawab.replace(/^(\d+) /, ''))).toBe(false);
     }
   });
+
+  it('kunci baru menerima jawaban dalam format kotak', () => {
+    for (let i = 0; i < ULANG; i++) {
+      // pecahan dari bilangan: "w"
+      for (const k of ['dari-bilangan', 'dari-bilangan-cerita', 'dari-bilangan-jebakan']) {
+        const s = soal[k](Math.random);
+        expect(s.masukan).toBe('angka');
+        expect(s.jawab).toMatch(/^\d+$/);
+        expect(s.cocok(s.jawab)).toBe(true);
+      }
+      // penyebut tetap: kotak mengirim "x/L"
+      for (const k of ['senilai-pembilang', 'samakan-pembilang']) {
+        const s = soal[k](Math.random);
+        expect(s.masukan).toBe('pecahan');
+        const L = s.penyebutTetap!;
+        const [x, q] = s.jawab.split('/').map(Number);
+        expect(q).toBe(L);
+        expect(s.cocok(`${x}/${L}`)).toBe(true);
+        expect(s.cocok(String(x))).toBe(true);
+        expect(s.cocok(`${x + 1}/${L}`)).toBe(false);
+      }
+    }
+  });
+
+  it('pecahan dari bilangan: nilai benar dan diagnosis miskonsepsi', () => {
+    for (let i = 0; i < ULANG; i++) {
+      const s = soal['dari-bilangan'](Math.random);
+      const [, a, b, N] = s.tanya.match(/(\d+)\/(\d+) dari (\d+)/)!.map(Number);
+      expect(N % b).toBe(0);
+      expect(Number(s.jawab)).toBe((a * N) / b);
+      expect(s.cocok(String(N * a))).toBe(false);
+      expect(s.petunjuk!(String(N * a))).toMatch(/penyebut/);
+      if (a > 1) expect(s.petunjuk!(String(N / b))).toMatch(/SATU bagian/);
+      const tukar = (N * b) / a;
+      if (tukar !== N * a && tukar !== (a * N) / b) expect(s.petunjuk!(String(tukar))).toBeTruthy();
+
+      const j = soal['dari-bilangan-jebakan'](Math.random);
+      expect(j.jebakan).toBe(true);
+      const [, ja, jb, jN] = j.tanya.match(/(\d+)\/(\d+) dari (\d+)/)!.map(Number);
+      expect(ja).toBeGreaterThan(1);
+      expect(Number(j.jawab)).toBe((ja * jN) / jb);
+      expect(j.cocok(String(jN / ja))).toBe(false);
+      expect(j.petunjuk!(String(jN / ja))).toMatch(/pembilang/);
+
+      const c = soal['dari-bilangan-cerita'](Math.random);
+      const n = Number(c.jawab);
+      expect(c.cocok(n.toLocaleString('id-ID'))).toBe(true);
+      expect(c.cocok('Rp' + n.toLocaleString('id-ID'))).toBe(true);
+    }
+  });
+
+  it('hitung campuran: nilai benar, hanya bentuk paling sederhana, diagnosis', () => {
+    const op: Record<string, (x: number, y: number) => number> = {
+      '+': (x, y) => x + y,
+      '−': (x, y) => x - y,
+      '×': (x, y) => x * y,
+      '÷': (x, y) => x / y,
+    };
+    for (let i = 0; i < ULANG; i++) {
+      const s = soal['campuran-hitung'](Math.random);
+      expect(s.masukan).toBe('campuran');
+      const m = s.tanya.match(/(\d+) (\d+)\/(\d+) ([+−×÷]) (\d+) (\d+)\/(\d+)/)!;
+      const [w1, a1, b1, w2, a2, b2] = [m[1], m[2], m[3], m[5], m[6], m[7]].map(Number);
+      const nilai = op[m[4]](w1 + a1 / b1, w2 + a2 / b2);
+      expect(nilai).toBeGreaterThan(0);
+      expect(bacaBilangan(utama(s.jawab))).toBeCloseTo(nilai, 9);
+      // bentuk biasa paling sederhana juga diterima
+      const biasa = s.jawab.match(/\(= (\d+\/\d+)\)/)?.[1];
+      if (biasa) expect(s.cocok(biasa)).toBe(true);
+      // belum sederhana: ditolak tapi dapat petunjuk khusus
+      const u = utama(s.jawab);
+      const [pp, qq] = biasa ? biasa.split('/').map(Number) : u.includes('/') ? u.split('/').map(Number) : [Number(u), 1];
+      const belum = `${pp * 2}/${qq * 2}`;
+      expect(s.cocok(belum)).toBe(false);
+      expect(s.petunjuk!(belum)).toMatch(/disederhanakan/);
+      expect(s.jebakan).toBe(m[4] === '×' || m[4] === '÷');
+      if (m[4] === '×') {
+        const pisah = w1 * w2 + (a1 * a2) / (b1 * b2);
+        const teks = `${w1 * w2 * b1 * b2 + a1 * a2}/${b1 * b2}`;
+        if (Math.abs(pisah - nilai) > 1e-9) expect(s.petunjuk!(teks)).toMatch(/terpisah/);
+      }
+    }
+  });
+
+  it('campuran → biasa: diagnosis angka ditempel dan lupa tambah pembilang', () => {
+    for (let i = 0; i < ULANG; i++) {
+      const s = soal['campuran-ke-biasa'](Math.random);
+      const [, w, a, b] = s.tanya.match(/(\d+) (\d+)\/(\d+)/)!.map(Number);
+      const tempel = Number(`${w}${a}`);
+      if (tempel !== w * b + a) expect(s.petunjuk!(`${tempel}/${b}`)).toBeTruthy();
+      expect(s.petunjuk!(`${w * b}/${b}`)).toBeTruthy();
+    }
+  });
+
+  it('pembangkit hitung punya langkah dan masukan kotak', () => {
+    const hitungan = [
+      'tambah-pecahan', 'tambah-jebakan', 'kurang-pecahan', 'tambah-cerita', 'kali-pecahan', 'kali-cerita',
+      'bagi-pecahan', 'bagi-membesar', 'bagi-cerita', 'samakan-kpk', 'samakan-pembilang', 'senilai-pembilang',
+      'sederhana-fpb', 'sederhana-cerita', 'campuran-ke-biasa', 'campuran-dari-biasa', 'campuran-hitung',
+      'dari-bilangan', 'dari-bilangan-cerita', 'dari-bilangan-jebakan',
+    ];
+    for (const k of hitungan) {
+      for (let i = 0; i < 50; i++) {
+        const s = soal[k](Math.random);
+        expect(s.langkah?.length, k).toBeGreaterThan(0);
+        for (const l of s.langkah!) expect(l.length, k).toBeGreaterThan(5);
+        expect(s.masukan, k).toBeDefined();
+      }
+    }
+    // Soal pilihan ganda tetap tanpa kotak khusus.
+    for (const k of Object.keys(soal)) {
+      const s = soal[k](Math.random);
+      if (s.pilihan) expect(s.masukan, k).toBeUndefined();
+    }
+  });
 });

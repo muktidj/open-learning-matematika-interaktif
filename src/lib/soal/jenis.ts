@@ -18,6 +18,17 @@ export interface Soal {
   jebakan?: boolean;
   /** Contoh format jawaban, mis. "contoh: 3/4". */
   format?: string;
+  /**
+   * Bentuk kotak jawaban (bawaan 'teks'). Jawaban dari kotak tetap dikirim ke `cocok()` sebagai teks:
+   * - 'pecahan'  → "a/b"   (kotak pembilang + penyebut)
+   * - 'campuran' → "w a/b", "a/b" bila utuh kosong, atau "w" bila pecahan kosong
+   * - 'angka'    → "12"    (satu kotak angka)
+   */
+  masukan?: 'teks' | 'pecahan' | 'campuran' | 'angka';
+  /** Untuk masukan 'pecahan': penyebut yang sudah ditentukan (kotak penyebut terisi dan terkunci). */
+  penyebutTetap?: number;
+  /** Langkah penyelesaian, ditampilkan setelah menjawab. Teks biasa; "a/b" dan "w a/b" tampil bertumpuk. */
+  langkah?: string[];
 }
 
 /** Fungsi pembuat soal. `acak` menghasilkan bilangan di [0,1). */

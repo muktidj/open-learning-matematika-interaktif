@@ -151,3 +151,11 @@ table { border-collapse: collapse; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Pecahan bertumpuk di teks (lihat src/components/ui/TeksMat.tsx) */
+.pec { display: inline-block; vertical-align: middle; margin: 0 .12em; }
+.pec > span[aria-hidden] { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; font-weight: 700; }
+.pec-a { padding: 0 .2em; }
+.pec-b { padding: 0 .2em; border-top: 2px solid currentColor; }
+.pec-campuran { display: inline-flex; align-items: center; gap: .1em; white-space: nowrap; }
+.pec-utuh { font-weight: 700; }

@@ -8,6 +8,8 @@ import SebelumMulai from '~/components/unit/SebelumMulai.tsx';
 import TombolPaham from '~/components/unit/TombolPaham.tsx';
 import Berikutnya from '~/components/unit/Berikutnya.tsx';
 import KenapaPenting from '~/components/unit/KenapaPenting.astro';
+import TombolSaran from '~/components/unit/TombolSaran.astro';
+import { ARENA_BAB } from '~/lib/situs.ts';
 
 export async function getStaticPaths() {
   const units = await semuaUnit();
@@ -24,6 +26,7 @@ const pendukung = u.mendukung.map((p) => simpul.get(p)).filter(Boolean);
 const tetangga = keDepan(graf, u.id).map((s) => simpul.get(s.ke)!);
 const bab = INFO_BAB[u.bab];
 const segera = u.status === 'segera';
+const arena = ARENA_BAB[u.bab];
 ---
 <Dasar judul={u.judul} deskripsi={u.ringkas}>
   <article class="unit margin-merah" style={`--warna:var(--bab-${u.bab})`} data-pagefind-body>
@@ -57,6 +60,12 @@ const segera = u.status === 'segera';
           <Content />
         </div>
 
+        {arena && (
+          <a class="arena kartu" href={`/latihan/${arena}/`}>
+            <strong>🎯 Mau latihan lebih banyak?</strong> Buka <u>Arena latihan {bab.nama.toLowerCase()}</u>: soal acak tanpa batas, atau tulis soalmu sendiri.
+          </a>
+        )}
+
         <section class="paham kartu">
           <h2 class="h-kecil">Sudah paham?</h2>
           <p>Tandai unit ini. Unit-unit sesudahnya akan terbuka di <a href="/peta-saya/">Peta saya</a>.</p>
@@ -76,6 +85,8 @@ const segera = u.status === 'segera';
         <Berikutnya client:visible tetangga={tetangga} />
       </section>
     )}
+
+    <TombolSaran halaman={`/unit/${u.id}/`} judul={u.judul} />
   </article>
 </Dasar>
 
@@ -89,6 +100,8 @@ const segera = u.status === 'segera';
   .pendukung { font-size: 15px; margin-bottom: 0; }
   .paham { margin: 48px 0 16px; border-color: var(--benar); }
   .segera { margin: 32px 0; text-align: center; }
+  .arena { display: block; margin: 40px 0 0; text-decoration: none; border-left: 12px solid var(--warna); }
+  .arena:hover { color: var(--tinta); transform: rotate(-.4deg); }
   .isi-unit :global(h2) { position: relative; }
   .isi-unit :global(h2)::before { content: '✎'; position: absolute; left: -1.3em; color: var(--pulpen); font-size: .7em; top: .2em; }
   @media (max-width: 700px) { .isi-unit :global(h2)::before { display: none; } }

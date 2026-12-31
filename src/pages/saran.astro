@@ -1,0 +1,74 @@
+---
+import Dasar from '~/layouts/Dasar.astro';
+import { REPO, URL_FORMULIR } from '~/lib/situs.ts';
+
+const gh = `https://github.com/${REPO}`;
+const jalur = [
+  { templat: 'kesalahan-materi.yml', awalan: '[Kesalahan]', label: '🐞 Laporkan kesalahan', ket: 'Angka, jawaban soal, atau penjelasan yang keliru.' },
+  { templat: 'saran-materi.yml', awalan: '[Saran materi]', label: '💡 Usulkan perbaikan materi', ket: 'Penjelasan yang membingungkan, contoh yang lebih seru, atau unit baru.' },
+  { templat: 'ide-fitur.yml', awalan: '[Ide]', label: '✨ Bagikan ide fitur', ket: 'Jenis latihan, visual, atau cara belajar baru.' },
+];
+---
+<Dasar judul="Kirim saran" deskripsi="Bantu Peta Matematika jadi lebih baik: laporkan kesalahan atau kirim saran.">
+  <div class="margin-merah">
+    <h1>Kirim saran</h1>
+    <p class="lead">Terima kasih mau membantu! Situs ini dibuat bersama, jadi setiap saran, sekecil apa pun, sangat berarti.</p>
+    <p class="konteks kartu" id="konteks" hidden>Saranmu tentang: <strong id="konteks-judul"></strong> <code id="konteks-halaman"></code></p>
+
+    <div class="jalur">
+      {URL_FORMULIR && (
+        <section class="kartu selotip" style="--warna:var(--bab-pecahan)">
+          <h2>Tanpa akun</h2>
+          <p>Untuk siswa, orang tua, dan guru. Cukup isi formulir singkat, tidak perlu daftar apa pun.</p>
+          <a class="btn utama" href={URL_FORMULIR} target="_blank" rel="noopener">Isi formulir saran ↗</a>
+        </section>
+      )}
+      <section class="kartu selotip" style="--warna:var(--bab-dasar)">
+        <h2>Lewat GitHub</h2>
+        <p>Untuk yang punya akun GitHub (gratis). Saranmu tercatat terbuka dan bisa langsung ditindaklanjuti kontributor.</p>
+        <ul class="tombol">
+          {jalur.map((j) => (
+            <li>
+              <a class="btn" data-templat={j.templat} data-awalan={j.awalan} href={`${gh}/issues/new?template=${j.templat}`} target="_blank" rel="noopener">{j.label} ↗</a>
+              <small class="pudar">{j.ket}</small>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section class="kartu selotip" style="--warna:var(--bab-faktor)">
+        <h2>Ingin ikut menulis?</h2>
+        <p>Guru, mahasiswa, atau siapa pun yang suka matematika bisa ikut menulis dan meninjau materi.</p>
+        <a class="btn" href={`${gh}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener">Panduan kontribusi ↗</a>
+      </section>
+    </div>
+    {!URL_FORMULIR && <p class="pudar catatan">Belum punya akun GitHub? Daftar gratis di github.com, atau sampaikan saranmu ke pengelola proyek.</p>}
+  </div>
+</Dasar>
+
+<script>
+  // Bawa konteks halaman (?halaman=/unit/kpk/&judul=KPK) ke formulir GitHub Issue.
+  const q = new URLSearchParams(location.search);
+  const halaman = q.get('halaman');
+  const judul = q.get('judul');
+  if (halaman) {
+    document.getElementById('konteks')!.hidden = false;
+    document.getElementById('konteks-judul')!.textContent = judul ?? '';
+    document.getElementById('konteks-halaman')!.textContent = halaman;
+    document.querySelectorAll<HTMLAnchorElement>('a[data-templat]').forEach((a) => {
+      const url = new URL(a.href);
+      url.searchParams.set('halaman', halaman);
+      if (judul) url.searchParams.set('title', `${a.dataset.awalan} ${judul}`);
+      a.href = url.toString();
+    });
+  }
+</script>
+
+<style>
+  .lead { font-size: 20px; }
+  .konteks { margin: 16px 0 8px; }
+  .jalur { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px; margin-top: 32px; }
+  .jalur h2 { margin-top: 8px; font-size: 28px; }
+  .tombol { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .tombol li { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .catatan { margin-top: 24px; }
+</style>

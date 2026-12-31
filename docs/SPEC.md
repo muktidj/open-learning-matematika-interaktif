@@ -100,12 +100,44 @@ Komponen React yang bisa dipakai ulang di MDX. Daftar awal ada di
 - Umpan balik langsung: benar/salah, ditambah petunjuk yang menyasar
   miskonsepsi tertentu.
 - Minimal satu **soal jebakan miskonsepsi** per unit.
+- Jenis masukan: teks/angka, **kotak pecahan** (pembilang dan penyebut, opsional
+  kotak utuh untuk pecahan campuran), atau pilihan ganda.
+- Setelah menjawab, tampil **langkah penyelesaian** (bila pembangkit menyediakannya).
+- Pecahan di teks soal ("3/4", "2 1/4") ditampilkan bertumpuk seperti di buku.
 
 ### F7. Pencarian (MVP)
 
 - Pagefind, mencari judul dan isi unit.
 
-### F8. Nanti
+### F9. Arena latihan (MVP, mulai dari bab Pecahan)
+
+Halaman latihan sepuasnya per bab, mis. `/latihan/pecahan/` (asal: latihan Lab pecahan).
+
+- Pilih **jenis soal** (mode); setiap mode punya penjelasan singkat dan contoh.
+- **Soal acak** tanpa batas, atau **isi soal sendiri** (dengan pesan ramah bila
+  soalnya tidak valid, mis. hasil negatif atau dibagi 0).
+- Jawaban lewat kotak pecahan / angka / tanda < = >.
+- Umpan balik: benar/salah, **diagnosis kesalahan yang spesifik**
+  (mis. "pembilangnya lupa ikut dikali"), lalu **langkah penyelesaian lengkap**.
+- Skor sesi, **runtunan benar** (streak), dan rekor per mode disimpan lewat
+  `src/lib/progres.ts`.
+- Mesinnya umum (`src/lib/arena/`): bab lain cukup menambah daftar mode.
+
+### F10. Wadah saran (MVP)
+
+Supaya siapa pun bisa memberi saran atau melaporkan kesalahan:
+
+- Tombol **"Beri saran untuk unit ini"** di setiap unit dan di Arena, membuka
+  halaman `/saran/` dengan konteks halaman terisi otomatis.
+- Halaman `/saran/` menawarkan dua jalur:
+  1. **Tanpa akun** (untuk siswa, orang tua, guru): formulir eksternal
+     (mis. Google Form) — URL diatur di `src/lib/situs.ts`; disembunyikan bila kosong.
+  2. **Dengan akun GitHub** (untuk kontributor): GitHub Issue dengan templat
+     *Kesalahan materi*, *Saran materi/unit baru*, *Ide fitur*, dan
+     GitHub Discussions untuk diskusi umum.
+- `CONTRIBUTING.md` menjelaskan cara ikut menulis materi.
+
+### Nanti (setelah MVP)
 
 - Akun dan sinkronisasi progres (Supabase).
 - Mode guru: pilih sekumpulan unit, bagikan sebagai tautan.

@@ -2,6 +2,7 @@
 import Dasar from '~/layouts/Dasar.astro';
 import { semuaUnit, ambilGraf } from '~/lib/data-graf.ts';
 import { DAFTAR_BAB, NAMA_FASE } from '~/lib/bab.ts';
+import { ARENA_BAB } from '~/lib/situs.ts';
 
 const units = await semuaUnit();
 const graf = await ambilGraf();
@@ -41,7 +42,7 @@ const nyata = units.filter((u) => u.data.status !== 'segera').length;
   {perBab.map((b) => (
     <section class="bab" id={`bab-${b.id}`} style={`--warna:var(--bab-${b.id})`}>
       <h2><span class="tanda-bab"></span>{b.nama}</h2>
-      <p class="pudar">{b.ajakan}</p>
+      <p class="pudar">{b.ajakan}{ARENA_BAB[b.id] && <> · <a href={`/latihan/${ARENA_BAB[b.id]}/`}>🎯 Arena latihan</a></>}</p>
       <ol class="daftar-unit">
         {b.units.map((u) => (
           <li data-id={u.id} data-segera={u.status === 'segera' ? '' : undefined}>

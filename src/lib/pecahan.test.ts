@@ -14,6 +14,8 @@ import {
   sederhanakanDenganFpb,
   teksCampuran,
   teksDesimal,
+  teksDesimalTepat,
+  teksPersenTepat,
   teksPecahan,
   teksPersen,
 } from './pecahan.ts';
@@ -91,5 +93,27 @@ describe('lib pecahan', () => {
     expect(bacaCampuran('2 1/3')).toEqual({ bulat: 2, a: 1, b: 3 });
     expect(bacaCampuran('2 4/3')).toBeNull();
     expect(bacaCampuran('7/3')).toBeNull();
+  });
+
+  it('format tabel hafalan: desimal berulang dan persen tepat', () => {
+    expect(teksDesimalTepat(1, 2)).toBe('0,5');
+    expect(teksDesimalTepat(1, 8)).toBe('0,125');
+    expect(teksDesimalTepat(7, 8)).toBe('0,875');
+    expect(teksDesimalTepat(1, 100)).toBe('0,01');
+    expect(teksDesimalTepat(1, 3)).toBe('0,3333…');
+    expect(teksDesimalTepat(2, 3)).toBe('0,6666…');
+    expect(teksDesimalTepat(1, 6)).toBe('0,1666…');
+    expect(teksDesimalTepat(5, 6)).toBe('0,8333…');
+    expect(teksDesimalTepat(4, 2)).toBe('2');
+    expect(teksDesimalTepat(5, 2)).toBe('2,5');
+    expect(teksPersenTepat(1, 2)).toBe('50%');
+    expect(teksPersenTepat(1, 8)).toBe('12,5%');
+    expect(teksPersenTepat(3, 8)).toBe('37,5%');
+    expect(teksPersenTepat(1, 100)).toBe('1%');
+    expect(teksPersenTepat(1, 3)).toBe('33⅓%');
+    expect(teksPersenTepat(2, 3)).toBe('66⅔%');
+    expect(teksPersenTepat(1, 6)).toBe('16⅔%');
+    expect(teksPersenTepat(5, 6)).toBe('83⅓%');
+    expect(teksPersenTepat(1, 7)).toBe('14 2/7%');
   });
 });
