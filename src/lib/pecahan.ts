@@ -121,3 +121,48 @@ export function bacaCampuran(teks: string): { bulat: number; a: number; b: numbe
   if (b === 0 || a >= b || a === 0) return null;
   return { bulat, a, b };
 }
+
+/** Sederhanakan a/b (a, b > 0). */
+function sederhana(a: number, b: number): Pecahan {
+  const g = fpb(a, b) || 1;
+  return { a: a / g, b: b / g };
+}
+
+/**
+ * Desimal gaya Indonesia, dengan tanda "…" bila angkanya berulang tanpa henti.
+ * 1/8 → "0,125"; 1/3 → "0,3333…"; 1/6 → "0,1666…"; 5/2 → "2,5".
+ * Desimal berulang ditulis `digit` angka di belakang koma (dipotong, bukan dibulatkan) lalu "…".
+ */
+export function teksDesimalTepat(a: number, b: number, digit = 4): string {
+  const s = sederhana(a, b);
+  const bulat = Math.floor(s.a / s.b);
+  let sisa = s.a % s.b;
+  if (sisa === 0) return String(bulat);
+  if (desimalBerhenti(s.a, s.b)) return formatDesimal(s.a / s.b, 12);
+  let angka = '';
+  for (let i = 0; i < digit; i++) {
+    sisa *= 10;
+    angka += Math.floor(sisa / s.b);
+    sisa %= s.b;
+  }
+  return `${bulat},${angka}…`;
+}
+
+const PECAHAN_UNICODE: Record<string, string> = {
+  '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/5': '⅕', '2/5': '⅖', '3/5': '⅗', '4/5': '⅘',
+  '1/6': '⅙', '5/6': '⅚', '1/7': '⅐', '1/8': '⅛', '3/8': '⅜', '5/8': '⅝', '7/8': '⅞', '1/10': '⅒',
+};
+
+/**
+ * Persen dari a/b tanpa pembulatan: desimal bila berhenti, pecahan kecil bila berulang.
+ * 1/8 → "12,5%"; 1/3 → "33⅓%"; 2/3 → "66⅔%"; 1/6 → "16⅔%"; 1/7 → "14 2/7%".
+ */
+export function teksPersenTepat(a: number, b: number): string {
+  const s = sederhana(a * 100, b);
+  if (desimalBerhenti(s.a, s.b)) return formatDesimal(s.a / s.b, 12) + '%';
+  const bulat = Math.floor(s.a / s.b);
+  const sisa = sederhana(s.a % s.b, s.b);
+  const kunci = `${sisa.a}/${sisa.b}`;
+  const pec = PECAHAN_UNICODE[kunci];
+  return pec ? `${bulat}${pec}%` : `${bulat} ${kunci}%`;
+}

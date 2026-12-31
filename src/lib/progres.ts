@@ -57,6 +57,7 @@ export function imporProgres(teks: string) {
 }
 
 export function resetProgres() {
+  localStorage.removeItem('peta-matematika:arena:v1');
   simpan(kosong());
 }
 
@@ -69,4 +70,37 @@ export function dengarProgres(fn: () => void): () => void {
     window.removeEventListener(EVENT_PROGRES, fn);
     window.removeEventListener('storage', onStorage);
   };
+}
+
+/* ---------------------------------------------------------------- Arena latihan */
+
+const KUNCI_ARENA = 'peta-matematika:arena:v1';
+
+export interface RekorArena {
+  benar: number;
+  total: number;
+  /** Runtunan benar terpanjang. */
+  rekor: number;
+}
+
+/** Rekor per mode, kunci "<bab>/<mode>". */
+export function ambilArena(): Record<string, RekorArena> {
+  if (typeof localStorage === 'undefined') return {};
+  try {
+    return JSON.parse(localStorage.getItem(KUNCI_ARENA) ?? '{}') ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/** Catat satu jawaban di Arena. `runtunan` = runtunan benar saat ini (sesudah jawaban ini). */
+export function catatArena(kunci: string, benar: boolean, runtunan: number): RekorArena {
+  const semua = ambilArena();
+  const r = semua[kunci] ?? { benar: 0, total: 0, rekor: 0 };
+  r.total++;
+  if (benar) r.benar++;
+  r.rekor = Math.max(r.rekor, runtunan);
+  semua[kunci] = r;
+  localStorage.setItem(KUNCI_ARENA, JSON.stringify(semua));
+  return r;
 }

@@ -1,0 +1,14 @@
+---
+/** Tautan "Beri saran" yang membawa konteks halaman ke /saran/. */
+interface Props { halaman: string; judul: string; }
+const { halaman, judul } = Astro.props;
+const href = `/saran/?${new URLSearchParams({ halaman, judul })}`;
+---
+<p class="saran">
+  <a href={href}>💬 Ada yang membingungkan atau keliru? <strong>Beri saran untuk halaman ini</strong></a>
+</p>
+<style>
+  .saran { margin: 40px 0 0; padding-top: 16px; border-top: 2px dashed var(--kotak); }
+  .saran a { text-decoration: none; }
+  .saran strong { text-decoration: underline; text-underline-offset: 4px; }
+</style>

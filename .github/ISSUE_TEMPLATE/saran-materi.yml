@@ -1,0 +1,24 @@
+name: 💡 Saran materi atau unit baru
+description: Penjelasan yang bisa dibuat lebih mudah, contoh yang lebih seru, atau unit yang belum ada.
+title: "[Saran materi] "
+labels: ["saran-materi"]
+body:
+  - type: input
+    id: halaman
+    attributes:
+      label: Halaman atau topik
+      placeholder: /unit/pecahan-senilai/ atau "persamaan linear"
+    validations:
+      required: true
+  - type: textarea
+    id: saran
+    attributes:
+      label: Saranmu
+      description: Apa yang membingungkan, dan bagaimana sebaiknya dijelaskan?
+    validations:
+      required: true
+  - type: dropdown
+    id: peran
+    attributes:
+      label: Kamu siapa?
+      options: [Siswa, Guru, Orang tua, Mahasiswa, Lainnya]

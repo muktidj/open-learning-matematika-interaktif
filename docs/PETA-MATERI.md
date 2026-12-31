@@ -77,6 +77,7 @@ Catatan sejarah (tulis dengan hati-hati, hindari klaim yang tidak pasti):
 | pecahan-campuran | Pecahan campuran | C | makna-pecahan | — |
 | penjumlahan-pecahan | Tambah dan kurang pecahan | C | menyamakan-penyebut | aljabar-pecahan |
 | perkalian-pecahan | Kali pecahan | C | makna-pecahan (mendukung: perkalian-luas) | pembagian-pecahan, persen-dari-bilangan |
+| pecahan-dari-bilangan | Pecahan dari suatu bilangan (⅓ dari 27) | B | makna-pecahan, pembagian-dasar | persen-dari-bilangan, perkalian-pecahan |
 | pembagian-pecahan | Bagi pecahan | C | perkalian-pecahan | — |
 
 ## Bab Desimal & persen
@@ -126,6 +127,8 @@ rasa penasaran: `perbandingan`, `skala`, `peluang`, `statistik-dasar`,
 | `GarisPecahan` | pecahan-garis-bilangan, membandingkan-pecahan | Garis 0–2 dengan titik pecahan yang bisa digeser |
 | `GarisDesimal` | nilai-tempat-desimal | Bisa di-zoom, 0–1 dibagi 10, lalu 10 lagi |
 | `KotakPersen` | makna-persen | Grid 10×10 yang bisa diwarnai |
+| `BagiKelompok` | pecahan-dari-bilangan | N benda dibagi ke b kelompok sama besar, a kelompok diambil |
+| `TabelHafalan` | tiga-baju | Tabel pecahan–desimal–persen per keluarga, mode tutup kolom untuk menebak |
 | `TigaBaju` | tiga-baju | Satu slider menggerakkan pecahan, desimal, persen, dan batang |
 | `PersegiAkar` | kuadrat, akar-kuadrat, menaksir-akar | Ubin disusun jadi persegi; sisi persegi = akar |
 

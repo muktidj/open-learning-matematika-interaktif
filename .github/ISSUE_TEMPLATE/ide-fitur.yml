@@ -1,0 +1,16 @@
+name: ✨ Ide fitur
+description: Fitur baru untuk situs, mis. jenis latihan, visual, atau cara belajar.
+title: "[Ide] "
+labels: ["ide-fitur"]
+body:
+  - type: input
+    id: halaman
+    attributes:
+      label: Halaman terkait (boleh dikosongkan)
+  - type: textarea
+    id: ide
+    attributes:
+      label: Idenya
+      description: Ceritakan fiturnya dan kenapa itu membantu belajar.
+    validations:
+      required: true
