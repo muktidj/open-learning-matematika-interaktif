@@ -125,21 +125,32 @@ Halaman latihan sepuasnya per bab, mis. `/latihan/pecahan/` (asal: latihan Lab p
 
 ### F10. Wadah saran (MVP)
 
-Supaya siapa pun bisa memberi saran atau melaporkan kesalahan:
+Supaya siapa pun bisa memberi saran atau melaporkan kesalahan, **tanpa akun**:
 
-- Tombol **"Beri saran untuk unit ini"** di setiap unit dan di Arena, membuka
-  halaman `/saran/` dengan konteks halaman terisi otomatis.
-- Halaman `/saran/` menawarkan dua jalur:
-  1. **Tanpa akun** (untuk siswa, orang tua, guru): formulir eksternal
-     (mis. Google Form) — URL diatur di `src/lib/situs.ts`; disembunyikan bila kosong.
-  2. **Dengan akun GitHub** (untuk kontributor): GitHub Issue dengan templat
-     *Kesalahan materi*, *Saran materi/unit baru*, *Ide fitur*, dan
-     GitHub Discussions untuk diskusi umum.
-- `CONTRIBUTING.md` menjelaskan cara ikut menulis materi.
+- **Menu saran**: tombol mengambang "💬 Saran" di pojok kanan bawah setiap
+  halaman (kecuali `/saran/`), tautan di footer, dan tombol "Beri saran untuk
+  halaman ini" di setiap unit. Semuanya membuka `/saran/` dengan konteks
+  halaman (`?halaman=…&judul=…`) terisi otomatis.
+- **Formulir di `/saran/`**: jenis (kesalahan materi, saran materi, ide fitur,
+  lainnya), pesan (wajib, 5–2000 karakter), nama dan kontak (opsional, hanya
+  untuk membalas). Ada kolom jebakan (honeypot) untuk bot.
+- **Penyimpanan: Supabase**, tabel `saran` (lihat `supabase/migrations/`).
+  RLS: pengunjung (`anon`) hanya boleh `INSERT` kolom isian; tidak bisa
+  membaca, mengubah, atau menghapus. Pemilik membaca lewat dashboard Supabase.
+  Klien memanggil REST API langsung dengan *publishable key*
+  (`PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_KEY` di `.env`); tanpa itu formulir
+  menampilkan jalur GitHub saja.
+- **Notifikasi email**: Database Webhook (INSERT pada `saran`) → Edge Function
+  `kabari-saran` → Resend → email pemilik. Alamat email dan API key disimpan
+  sebagai *secret* Supabase, tidak pernah ditulis di repo atau di halaman.
+- **Jalur kontributor**: GitHub Issue dengan templat *Kesalahan materi*,
+  *Saran materi/unit baru*, *Ide fitur*; `CONTRIBUTING.md` menjelaskan cara
+  ikut menulis materi.
+- Nanti: Cloudflare Turnstile (verifikasi di Edge Function) bila spam muncul.
 
 ### Nanti (setelah MVP)
 
-- Akun dan sinkronisasi progres (Supabase).
+- Akun dan sinkronisasi progres (Supabase, proyek yang sama dengan wadah saran).
 - Mode guru: pilih sekumpulan unit, bagikan sebagai tautan.
 - Bahasa Inggris.
 - Pengulangan berjarak (spaced repetition) untuk latihan.
