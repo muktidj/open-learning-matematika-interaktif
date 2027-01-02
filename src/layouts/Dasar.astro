@@ -64,6 +64,7 @@ const hrefSaran = `/saran/?${new URLSearchParams({ halaman: jalur, judul })}`;
       <slot />
     </main>
     <footer class="kaki">
+      <p>Dibuat oleh orang yang dulu tidak suka matematika. <a href="/tentang/">Baca ceritanya</a>.</p>
       <p>Proyek open source. Kode berlisensi MIT, materi berlisensi CC BY-SA 4.0. Ada yang keliru atau punya ide? <a href="/saran/">Kirim saran</a>.</p>
     </footer>
     {!diSaran && (
@@ -90,7 +91,7 @@ const hrefSaran = `/saran/?${new URLSearchParams({ halaman: jalur, judul })}`;
       nav a[aria-current='page'] { border-bottom-color: var(--pulpen); }
       .halaman.lebar { max-width: none; }
       .kaki { border-top: 2px dashed var(--kotak); padding: 24px max(4vw, 16px); color: var(--pudar); font-size: 15px; text-align: center; }
-      .kaki p { margin: 0 auto; }
+      .kaki p { margin: 0 auto 6px; }
       .kaki { padding-bottom: 88px; }
       .saran-mengambang {
         position: fixed; z-index: 40; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));

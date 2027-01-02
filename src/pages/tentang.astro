@@ -1,0 +1,109 @@
+---
+import Dasar from '~/layouts/Dasar.astro';
+import { REPO } from '~/lib/situs.ts';
+
+const gh = `https://github.com/${REPO}`;
+const dulu = [
+  { dulu: 'Rumus dulu, paham belakangan (kalau sempat).', kini: 'Lihat dan mainkan dulu, rumusnya menyusul.' },
+  { dulu: 'Satu bab tertinggal, bab berikutnya ikut gelap.', kini: 'Peta menunjukkan konsep mana yang perlu diulang dulu.' },
+  { dulu: '"Buat apa sih belajar ini?"', kini: 'Setiap konsep memberi tahu kegunaannya, di buku maupun di kehidupan.' },
+  { dulu: 'Salah berarti nilai jelek.', kini: 'Salah berarti petunjuk: kita cari tahu bagian mana yang tertukar.' },
+  { dulu: 'Hanya ada satu cara yang benar.', kini: 'Orang Mesir, India, dan Napier punya cara sendiri. Pilih yang cocok untukmu.' },
+];
+---
+<Dasar judul="Tentang" deskripsi="Kenapa Peta Matematika dibuat: dari orang yang dulu tidak suka matematika, untuk siapa pun yang ingin berdamai dengannya.">
+  <article class="margin-merah tentang" data-pagefind-body>
+    <p class="tulisan sapa">Cerita di balik situs ini ✏️</p>
+    <h1>Dulu aku <span class="coret">tidak suka</span> matematika.</h1>
+
+    <p class="lead">
+      Jujur saja: waktu sekolah, matematika adalah pelajaran yang paling ingin aku lewati.
+      Rumus dihafal tanpa tahu asalnya. Begitu satu bab tertinggal, bab berikutnya ikut terasa gelap.
+      Lama-lama aku percaya satu kalimat yang mungkin juga pernah kamu ucapkan: <em>"Aku memang bukan orang matematika."</em>
+    </p>
+
+    <p>
+      Bertahun-tahun kemudian, aku sadar kalimat itu keliru. Yang hilang bukan kemampuan, melainkan <strong>kesempatan untuk benar-benar paham</strong>. Di kelas, waktunya terbatas, muridnya banyak, dan
+      semua harus mengejar materi yang sama dengan cara yang sama. Bukan salah siapa-siapa, tapi hasilnya
+      banyak dari kita yang akhirnya sekadar menghafal, bukan mengerti. Dan menghafal itu jarang sekali terasa seru.
+    </p>
+
+    <p>
+      Jadi sekarang aku memutuskan untuk <mark>belajar matematika lagi dari awal</mark>. Kali ini pelan-pelan,
+      penuh rasa penasaran, dan tanpa takut salah. Situs ini adalah catatan perjalanan itu: tempat belajar yang
+      dulu ingin aku punya, dan kubuka untuk siapa saja.
+    </p>
+
+    <h2>Dulu vs di sini</h2>
+    <div class="banding" role="table" aria-label="Perbandingan cara belajar dulu dan di Peta Matematika">
+      <div class="baris kepala" role="row">
+        <span role="columnheader">😩 Dulu</span>
+        <span role="columnheader">🤩 Di sini</span>
+      </div>
+      {dulu.map((d) => (
+        <div class="baris" role="row">
+          <span role="cell" class="dulu">{d.dulu}</span>
+          <span role="cell">{d.kini}</span>
+        </div>
+      ))}
+    </div>
+
+    <h2>Kenapa bentuknya peta?</h2>
+    <p>
+      Matematika itu bukan tumpukan bab yang terpisah. Ia seperti jaringan jalan: pecahan butuh pembagian,
+      penyebut yang sama butuh KPK, persen ternyata cuma pecahan per seratus. Kalau kamu tersesat, kamu tidak
+      perlu mulai dari nol. Cukup mundur satu atau dua langkah di <a href="/peta/">peta</a>, lalu lanjut lagi.
+      Di <a href="/peta-saya/">Peta saya</a>, kamu bisa melihat jalan yang sudah kamu lalui.
+    </p>
+
+    <h2>Janji kecil untuk kamu yang belajar</h2>
+    <ul class="janji">
+      <li><strong>Tidak ada pertanyaan yang terlalu dasar.</strong> Semua orang pernah bingung soal pecahan, termasuk aku.</li>
+      <li><strong>Kamu boleh salah sebanyak apa pun.</strong> Latihan di sini tidak memberi nilai, hanya petunjuk.</li>
+      <li><strong>Gratis dan terbuka.</strong> Kodenya open source, materinya boleh dipakai ulang dengan lisensi CC BY-SA 4.0.</li>
+      <li><strong>Terus tumbuh.</strong> Aku menambah materi sambil belajar. Kalau ada yang keliru, tolong kabari aku.</li>
+    </ul>
+
+    <div class="kartu selotip ajak" style="--warna:var(--bab-pecahan)">
+      <p class="tulisan besar">Kalau kamu juga pernah merasa "bukan orang matematika"…</p>
+      <p>…mungkin kamu cuma belum bertemu cara belajar yang cocok. Yuk, coba lagi bareng-bareng.</p>
+      <div class="aksi">
+        <a class="btn utama" href="/peta-saya/">Mulai belajar →</a>
+        <a class="btn" href="/saran/?halaman=/tentang/&judul=Tentang">Kirim saran atau sapa aku</a>
+        <a class="btn" href={gh} target="_blank" rel="noopener">Lihat kodenya di GitHub ↗</a>
+      </div>
+    </div>
+
+    <p class="ttd tulisan">Salam belajar,<br />Mukti, yang sedang belajar matematika lagi 🌱</p>
+  </article>
+</Dasar>
+
+<style>
+  .tentang { max-width: 820px; }
+  .sapa { font-size: 26px; color: var(--pulpen); margin: 0; transform: rotate(-2deg); display: inline-block; }
+  .coret { position: relative; white-space: nowrap; }
+  .coret::after {
+    content: ''; position: absolute; left: -4px; right: -4px; top: 55%; height: 5px;
+    background: var(--pulpen); border-radius: 3px; transform: rotate(-4deg);
+  }
+  .lead { font-size: 20px; }
+  .banding { margin: 16px 0 8px; border: 2px solid var(--tinta); border-radius: var(--r); overflow: hidden; background: var(--sel); box-shadow: 4px 4px 0 var(--bayang); }
+  .baris { display: grid; grid-template-columns: 1fr 1fr; }
+  .baris > span { padding: 12px 16px; border-top: 1.5px dashed var(--kotak); }
+  .baris > span + span { border-left: 2px solid var(--tinta); }
+  .kepala > span { font: 700 22px var(--tulisan); border-top: 0; background: var(--kotak); }
+  .dulu { color: var(--pudar); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--pulpen) 60%, transparent); }
+  .janji { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .janji li::marker { content: '✓  '; color: var(--benar); font-weight: 700; }
+  .ajak { margin: 40px 0 24px; }
+  .ajak .besar { font-size: 26px; margin: 8px 0 0; }
+  .aksi { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  .ttd { font-size: 24px; transform: rotate(-1.5deg); margin-top: 32px; }
+  @media (max-width: 560px) {
+    .baris { grid-template-columns: 1fr; }
+    .baris > span + span { border-left: 0; border-top: 0; padding-top: 0; }
+    .kepala { display: none; }
+    .baris > span.dulu::before { content: '😩 '; }
+    .baris > span:not(.dulu)::before { content: '🤩 '; }
+  }
+</style>
