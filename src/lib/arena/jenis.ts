@@ -13,6 +13,8 @@ export interface ModeArena {
   nama: string;
   /** Penjelasan singkat + contoh. Teks biasa; "a/b" tampil bertumpuk. */
   penjelasan: string[];
+  /** Tips & trik menghitung cepat untuk mode ini (opsional). Teks biasa; "a/b" tampil bertumpuk. */
+  trik?: string[];
   acak: Pembangkit;
   isian?: {
     bagian: BagianIsian[];
@@ -23,9 +25,12 @@ export interface ModeArena {
 }
 
 export interface BabArena {
+  /** Sama dengan id bab (lihat src/lib/bab.ts), atau 'tantangan' untuk arena lintas bab. */
   id: string;
   judul: string;
   ajakan: string;
+  /** Warna CSS arena, mis. "var(--bab-faktor)". */
+  warna: string;
   mode: ModeArena[];
 }
 

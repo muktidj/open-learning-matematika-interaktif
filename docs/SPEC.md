@@ -142,19 +142,42 @@ Komponen React yang bisa dipakai ulang di MDX. Daftar awal ada di
 
 - Pagefind, mencari judul dan isi unit.
 
-### F9. Arena latihan (MVP, mulai dari bab Pecahan)
+### F9. Arena latihan (MVP)
 
-Halaman latihan sepuasnya per bab, mis. `/latihan/pecahan/` (asal: latihan Lab pecahan).
+Halaman latihan sepuasnya `/latihan/<id>/` untuk **setiap bab** (dasar, cara
+hitung, faktor, pecahan, desimal-persen, akar) ditambah satu arena lintas bab
+**Tantangan hitung cepat** (F9a). Asal konsepnya: latihan Lab pecahan.
 
-- Pilih **jenis soal** (mode); setiap mode punya penjelasan singkat dan contoh.
-- **Soal acak** tanpa batas, atau **isi soal sendiri** (dengan pesan ramah bila
-  soalnya tidak valid, mis. hasil negatif atau dibagi 0).
-- Jawaban lewat kotak pecahan / angka / tanda < = >.
+- Pilih **jenis soal** (mode, minimal 5 per arena); setiap mode punya
+  penjelasan singkat dengan contoh, dan boleh punya kotak **💡 Tips & trik**
+  (`trik`) berisi jalan pintas menghitung.
+- **Soal acak** tanpa batas, atau **isi soal sendiri** untuk mode yang
+  angkanya bisa dipilih bebas (dengan pesan ramah bila soalnya tidak valid,
+  mis. hasil negatif, dibagi 0, atau angka terlalu besar).
+- Jawaban lewat kotak pecahan / angka / teks / pilihan ganda.
 - Umpan balik: benar/salah, **diagnosis kesalahan yang spesifik**
-  (mis. "pembilangnya lupa ikut dikali"), lalu **langkah penyelesaian lengkap**.
+  (mis. "pembilangnya lupa ikut dikali"), lalu **2–3 cara penyelesaian** (F6).
 - Skor sesi, **runtunan benar** (streak), dan rekor per mode disimpan lewat
   `src/lib/progres.ts`.
-- Mesinnya umum (`src/lib/arena/`): bab lain cukup menambah daftar mode.
+- Mesinnya umum (`src/lib/arena/`): satu file per arena, didaftarkan di
+  `src/lib/arena/index.ts`; halamannya dibuat otomatis oleh
+  `src/pages/latihan/[id].astro`.
+
+### F9a. Arena "Tantangan hitung cepat"
+
+Soal campuran lintas bab bergaya tes seleksi/psikotes numerik, tanpa menyebut
+nama tes tertentu di situs. Fokus: menghitung cepat dan tepat di bawah tekanan
+waktu dengan memilih cara yang paling hemat.
+
+- Mode (contoh): hitung campuran pecahan–desimal–persen, **bandingkan P dan
+  Q** (P > Q, P < Q, P = Q, tidak bisa ditentukan), **deret angka**
+  (pola tambah, kali, bertingkat, selang-seling), persen bertingkat dan
+  perubahan persen, taksiran cepat (pilih jawaban terdekat), soal cerita
+  (diskon, perbandingan, rata-rata, pekerjaan sederhana).
+- Sebagian besar pilihan ganda 4–5 opsi dengan pengecoh dari kesalahan umum.
+- Setiap soal punya 2–3 cara, salah satunya diberi judul yang diawali
+  "Trik" (jalan pintas), dan setiap mode punya `trik` (tips & trik umum,
+  mis. "0,125 = 1/8", "25% = bagi 4", "naik 20% lalu turun 20% ≠ kembali").
 
 ### F10. Wadah saran (MVP)
 
