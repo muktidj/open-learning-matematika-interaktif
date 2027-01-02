@@ -45,6 +45,21 @@ describe('pembangkit soal desimal-persen', () => {
   });
 });
 
+describe('cara penyelesaian', () => {
+  for (const [kunci, buat] of Object.entries(soal)) {
+    it(`${kunci}: setiap cara menyebut jawaban dan angkanya rapi`, () => {
+      for (let i = 0; i < N; i++) {
+        const s = buat(Math.random);
+        for (const c of s.cara) {
+          const teks = c.langkah.join(' ');
+          expect(teks, `${s.tanya} → ${c.judul}`).toContain(s.jawab);
+          expect(teks, `${s.tanya} → ${c.judul}`).not.toMatch(/NaN|undefined|Infinity|\d\.(\d{1,2}|\d{4,})(?!\d)/);
+        }
+      }
+    });
+  }
+});
+
 describe('kebenaran jawaban dihitung ulang', () => {
   it('desimal-bandingkan: jawaban memang lebih besar', () => {
     for (let i = 0; i < N; i++) {

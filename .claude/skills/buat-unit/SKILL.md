@@ -17,7 +17,11 @@ description: Membuat atau merevisi satu unit materi matematika (file MDX) di pro
    4. **Contoh**: 1–2 contoh berlatar Indonesia, dikerjakan langkah demi langkah.
    5. **Hati-hati**: miskonsepsi umum, dan kenapa itu keliru.
    6. **Latihan**: komponen latihan dengan pembangkit soal di `src/lib/soal/`,
-      termasuk minimal satu soal jebakan miskonsepsi.
+      termasuk minimal satu soal jebakan miskonsepsi. Setiap soal wajib punya
+      `cara` berisi 2–3 cara penyelesaian yang berbeda jalannya (Cara 1 = cara
+      yang diajarkan di unit). Soal cerita (kunci mengandung `cerita`) juga
+      wajib punya `pahami` (Diketahui/Ditanya), dan setiap cara ditutup
+      "Jadi, …". Aturannya diperiksa `src/lib/soal/cara.test.ts` (SPEC F6).
    7. **Kenapa ini penting?** tidak ditulis manual; dirender otomatis dari `penerapan`.
 4. Kalau visual atau pembangkit soal belum ada, buat sebagai fungsi murni +
    komponen, dan tambahkan tes Vitest untuk logikanya.

@@ -305,7 +305,7 @@ export function soalHitungCampuran(w1: number, r1: number, d1: number, o: Op, w2
     }
     l.push(`Utuh: ${o === '+' ? `${w1} + ${w2}` : `${w1} − ${w2}${p1 < p2 ? ' − 1' : ''}`} = ${w}. Pecahan: ${P(p, T)}.`);
     if (p >= T) {
-      l.push(`${P(p, T)} lebih dari 1: ${P(p, T)} = 1 + ${P(p - T, T)}, jadi utuhnya bertambah 1.`);
+      l.push(p === T ? `${P(p, T)} = 1 utuh, jadi utuhnya bertambah 1.` : `${P(p, T)} lebih dari 1: ${P(p, T)} = 1 + ${P(p - T, T)}, jadi utuhnya bertambah 1.`);
       w += 1;
       p -= T;
     }

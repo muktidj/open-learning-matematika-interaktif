@@ -93,4 +93,19 @@ describe('pembangkit soal bab faktor', () => {
       expect(faktorisasiPrima(m).filter((x) => x === prima).length).toBe(Number(p.jawab));
     }
   });
+
+  it('setiap cara sampai pada jawaban yang sama', () => {
+    for (const k of kunci) for (let i = 0; i < ULANG; i++) {
+      const s = soal[k](Math.random);
+      for (const c of s.cara) {
+        const teks = c.langkah.join('\n');
+        if (s.pilihan) {
+          if (!['Ya', 'Tidak'].includes(s.jawab)) expect(teks, `${k} "${c.judul}": ${s.tanya}`).toContain(s.jawab);
+        } else {
+          const x = angka(s.jawab)[0];
+          expect(angka(c.langkah.at(-1)!), `${k} "${c.judul}": ${s.tanya}`).toContain(x);
+        }
+      }
+    }
+  });
 });

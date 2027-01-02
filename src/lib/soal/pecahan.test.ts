@@ -192,7 +192,7 @@ describe('pembangkit soal pecahan', () => {
     }
   });
 
-  it('pembangkit hitung punya langkah dan masukan kotak', () => {
+  it('pembangkit hitung punya cara dan masukan kotak', () => {
     const hitungan = [
       'tambah-pecahan', 'tambah-jebakan', 'kurang-pecahan', 'tambah-cerita', 'kali-pecahan', 'kali-cerita',
       'bagi-pecahan', 'bagi-membesar', 'bagi-cerita', 'samakan-kpk', 'samakan-pembilang', 'senilai-pembilang',
@@ -202,8 +202,8 @@ describe('pembangkit soal pecahan', () => {
     for (const k of hitungan) {
       for (let i = 0; i < 50; i++) {
         const s = soal[k](Math.random);
-        expect(s.langkah?.length, k).toBeGreaterThan(0);
-        for (const l of s.langkah!) expect(l.length, k).toBeGreaterThan(5);
+        expect(s.cara.length, k).toBeGreaterThanOrEqual(2);
+        for (const c of s.cara) for (const l of c.langkah) expect(l.length, k).toBeGreaterThan(5);
         expect(s.masukan, k).toBeDefined();
       }
     }

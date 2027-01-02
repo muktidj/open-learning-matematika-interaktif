@@ -1,4 +1,4 @@
-import { acakBulat, bacaBilangan, fpb, kpk, pilihAcak } from '../matematika.ts';
+import { acakBulat, adalahPrima, bacaBilangan, faktorisasiPrima, fpb, kpk, pilihAcak } from '../matematika.ts';
 import {
   bacaCampuran,
   bacaPecahanBiasa,
@@ -7,9 +7,17 @@ import {
   hitungMentah,
   TANDA,
   teksCampuran,
+  teksDesimalTepat,
   teksPecahan,
 } from '../pecahan.ts';
-import { cocokNilai, cocokPecahanSederhana, cocokTeks, kocok, type Pembangkit } from './jenis.ts';
+import {
+  hitung as hitungBanyakCara,
+  soalBiasaKeCampuran,
+  soalCampuranKeBiasa,
+  soalDari,
+  soalHitungCampuran,
+} from '../arena/pecahan.ts';
+import { cocokNilai, cocokPecahanSederhana, cocokTeks, kocok, type Cara, type Pembangkit } from './jenis.ts';
 
 const FORMAT = 'contoh: 3/4';
 const FORMAT_CAMPURAN = 'contoh: 1 1/2';
@@ -55,6 +63,103 @@ function langkahHitung(op: '+' | '−' | '×' | '÷', a: number, b: number, c: n
   return L;
 }
 
+const OP_ARENA = { '+': '+', '−': '-', '×': '*', '÷': '/' } as const;
+const JUDUL_CARA_1 = { '+': 'Samakan penyebut (KPK)', '−': 'Samakan penyebut (KPK)', '×': 'Atas × atas, bawah × bawah', '÷': 'Kali kebalikan' } as const;
+
+/**
+ * 2–3 cara untuk a/b (op) c/d. Cara 1 = langkah baku unit (`langkahHitung`), diawali `awal` bila ada;
+ * cara lain diambil dari Arena (kali silang, bayangkan potongan, coret dulu, arti "dari", samakan penyebut lalu bagi).
+ */
+function caraHitung(op: '+' | '−' | '×' | '÷', a: number, b: number, c: number, d: number, awal: string[] = []): Cara[] {
+  const judul1 = (op === '+' || op === '−') && b === d ? 'Penyebut sudah sama' : JUDUL_CARA_1[op];
+  const cara: Cara[] = [{ judul: judul1, langkah: [...awal, ...langkahHitung(op, a, b, c, d)] }];
+  for (const c2 of hitungBanyakCara(a, b, OP_ARENA[op], c, d).cara.slice(1)) if (c2.judul !== judul1) cara.push(c2);
+  if (op === '÷' && cara.length < 3) {
+    const h = hitung('÷', a, b, c, d);
+    const [x, y] = [h.a * c, h.b * d];
+    const g = fpb(x, y);
+    const ga = fpb(a, b);
+    cara.push({
+      judul: 'Cek dengan perkalian',
+      langkah: [
+        `Kalau ${a}/${b} ÷ ${c}/${d} = ${teksPecahan(h.a, h.b)}, maka ${teksPecahan(h.a, h.b)} × ${c}/${d} harus kembali ke ${a}/${b}.`,
+        `${teksPecahan(h.a, h.b)} × ${c}/${d} = ${x}/${y}${g > 1 ? ` = ${teksPecahan(x / g, y / g)}` : ''}.`,
+        `Sama dengan ${a}/${b}${ga > 1 ? ` (karena ${a}/${b} = ${teksPecahan(a / ga, b / ga)})` : ''}, jadi hasil ${teksPecahan(h.a, h.b)} benar ✓.`,
+      ],
+    });
+  }
+  return cara.slice(0, 3);
+}
+
+/** Tambahkan kalimat jawaban "Jadi, …" di akhir setiap cara (soal cerita). */
+const denganJadi = (cara: Cara[], kalimat: string): Cara[] => cara.map((c) => ({ judul: c.judul, langkah: [...c.langkah, kalimat] }));
+
+/** "2 × 2 × 3" (atau "7" bila prima). */
+const tulisFaktor = (n: number) => faktorisasiPrima(n).join(' × ');
+
+/** Irisan dua daftar faktor prima (dengan pengulangan). */
+function faktorSama(x: number[], y: number[]): number[] {
+  const sisa = [...y];
+  const sama: number[] = [];
+  for (const f of x) {
+    const i = sisa.indexOf(f);
+    if (i >= 0) {
+      sama.push(f);
+      sisa.splice(i, 1);
+    }
+  }
+  return sama;
+}
+
+/** Langkah menyederhanakan p/q lewat faktor prima (p, q ≥ 2). */
+function langkahFaktorPrima(p: number, q: number): string[] {
+  const sama = faktorSama(faktorisasiPrima(p), faktorisasiPrima(q));
+  const g = fpb(p, q);
+  return [
+    `Pecah jadi faktor prima: ${p} = ${tulisFaktor(p)} dan ${q} = ${tulisFaktor(q)}.`,
+    `Faktor yang ada di atas dan di bawah: ${sama.join(' × ')}${sama.length > 1 ? ` = ${g}` : ''}. Coret dari keduanya.`,
+    `Yang tersisa: atas ${p / g}, bawah ${q / g}. Jadi ${p}/${q} = ${teksPecahan(p / g, q / g)}.`,
+  ];
+}
+
+/** Langkah menyederhanakan p/q sedikit demi sedikit, dibagi faktor prima bersama terkecil berulang kali. */
+function langkahBertahap(p: number, q: number): string[] {
+  const L: string[] = [];
+  let [x, y] = [p, q];
+  while (fpb(x, y) > 1) {
+    const f = faktorisasiPrima(fpb(x, y))[0];
+    L.push(`${x} dan ${y} sama-sama habis dibagi ${f}: ${x}/${y} = ${x / f}/${y / f}.`);
+    [x, y] = [x / f, y / f];
+  }
+  L.push(`${x} dan ${y} tidak bisa dibagi bilangan yang sama lagi (selain 1). Jadi ${p}/${q} = ${teksPecahan(x, y)}.`);
+  return L;
+}
+
+/** 3 cara membandingkan a/b dan c/d: samakan penyebut (cara unit), kali silang, desimal. */
+function caraBanding(a: number, b: number, c: number, d: number): Cara[] {
+  const t = TANDA[bandingkan(a, b, c, d)];
+  const L = kpk(b, d);
+  const [x, y] = [(a * L) / b, (c * L) / d];
+  const desimal = (p: number, q: number) => teksDesimalTepat(p, q).replace('…', '');
+  return [
+    {
+      judul: 'Samakan penyebut (KPK)',
+      langkah: [`KPK(${b}, ${d}) = ${L}.`, `${a}/${b} = ${x}/${L} dan ${c}/${d} = ${y}/${L}.`, `Penyebut sudah sama, bandingkan pembilangnya: ${x} ${t} ${y}. Jadi ${a}/${b} ${t} ${c}/${d}.`],
+    },
+    {
+      judul: 'Kali silang',
+      langkah: [`Pembilang kiri × penyebut kanan: ${a} × ${d} = ${a * d}.`, `Pembilang kanan × penyebut kiri: ${c} × ${b} = ${c * b}.`, `${a * d} ${t} ${c * b}, jadi ${a}/${b} ${t} ${c}/${d}.`],
+    },
+    {
+      judul: 'Lewat desimal',
+      langkah: [
+        `${a}/${b} = ${a} ÷ ${b} = ${teksDesimalTepat(a, b)} dan ${c}/${d} = ${c} ÷ ${d} = ${teksDesimalTepat(c, d)}.`,
+        `Bandingkan angka di belakang koma dari kiri: ${desimal(a, b)} ${t} ${desimal(c, d)}, jadi ${a}/${b} ${t} ${c}/${d}.`,
+      ],
+    },
+  ];
+}
+
 /** Umpan balik untuk salah ubah campuran w a/b → pecahan biasa. `x` = pecahan yang ditulis siswa. */
 function diagnosisCampuranKeBiasa(w: number, a: number, b: number, x: { a: number; b: number }): string | null {
   if (x.b !== b) return null;
@@ -88,6 +193,9 @@ const cocokBulatRupiah = (target: number) => (m: string) => {
   const t = m.trim().replace(/^rp\s*/i, '').replace(/\.(?=\d{3}(\D|$))/g, '');
   return /^\d+$/.test(t) && Number(t) === target;
 };
+
+/** Pecahan berpenyebut ini punya bentuk persen bulat per 1/b. */
+const PERSEN: Record<number, number> = { 2: 50, 4: 25, 5: 20, 10: 10 };
 
 const rupiah = (n: number) => 'Rp' + n.toLocaleString('id-ID');
 
@@ -128,6 +236,8 @@ export const soal: Record<string, Pembangkit> = {
     ] as const);
     const b = acakBulat(acak, 3, 10);
     const a = acakBulat(acak, 1, b - 1);
+    const g = fpb(a, b);
+    const jadi = `Jadi, ${a} potong itu = ${a}/${b} bagian ${benda}${g > 1 ? ` (senilai dengan ${a / g}/${b / g})` : ''}.`;
     return {
       tanya: `Satu ${benda} dipotong ${b} sama besar. ${kerja} ${a} potong. Berapa bagian ${benda} itu?`,
       jawab: `${a}/${b}`,
@@ -136,6 +246,18 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `Penyebut = banyak potongan sama besar (${b}). Pembilang = potongan yang diambil (${a}). Jadi ${a}/${b}.`,
       format: FORMAT,
       masukan: 'pecahan',
+      pahami: { diketahui: [`Satu ${benda} dipotong ${b} sama besar.`, `${kerja} ${a} potong.`], ditanya: `Berapa bagian ${benda} yang ${a} potong itu?` },
+      cara: denganJadi(
+        [
+          { judul: 'Penyebut dan pembilang', langkah: [`Seluruh ${benda} dipotong ${b} sama besar, jadi penyebutnya (bawah) ${b}.`, `Yang diambil ${a} potong, jadi pembilangnya (atas) ${a}.`] },
+          { judul: 'Satu potong dulu', langkah: [`Satu potong = 1/${b} ${benda}.`, `${a} potong = ${a} × 1/${b} = ${a}/${b}.`] },
+          {
+            judul: 'Cek dengan sisanya',
+            langkah: [`Potongan yang tidak diambil: ${b} − ${a} = ${b - a}, yaitu ${b - a}/${b}.`, `${a}/${b} + ${b - a}/${b} = ${b}/${b} = 1 ${benda} utuh ✓ (yang diambil dan yang tersisa pas satu ${benda}).`],
+          },
+        ],
+        jadi,
+      ),
     };
   },
   'makna-pecahan-sisa': (acak) => {
@@ -149,6 +271,15 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `Sisa potongan: ${b} − ${a} = ${b - a}, dari ${b} potong. Jadi ${b - a}/${b}.`,
       format: FORMAT,
       masukan: 'pecahan',
+      pahami: { diketahui: [`Pizza dipotong ${b} sama besar.`, `${a} potong sudah dimakan.`], ditanya: 'Berapa bagian pizza yang tersisa?' },
+      cara: denganJadi(
+        [
+          { judul: 'Hitung potongan sisa', langkah: [`Potongan yang tersisa: ${b} − ${a} = ${b - a}.`, `Pizza utuh tetap ${b} potong, jadi penyebutnya ${b}: ${b - a}/${b}.`] },
+          { judul: 'Satu utuh dikurangi', langkah: [`Pizza utuh = ${b}/${b} = 1.`, `Yang dimakan ${a}/${b}.`, `${b}/${b} − ${a}/${b} = ${b - a}/${b}.`] },
+          { judul: 'Cek dengan penjumlahan', langkah: [`Yang dimakan ${a}/${b}, tebakan sisanya ${b - a}/${b}.`, `${a}/${b} + ${b - a}/${b} = ${b}/${b} = 1 pizza utuh ✓.`] },
+        ],
+        `Jadi, pizza yang tersisa ${b - a}/${b} bagian.`,
+      ),
     };
   },
   'makna-pecahan-adil': (acak) => {
@@ -166,6 +297,25 @@ export const soal: Record<string, Pembangkit> = {
         !adil && m === 'Ya' ? `Pecahan 1/${n} hanya berlaku bila ${n} bagiannya SAMA BESAR. Potongan yang paling besar pasti lebih dari 1/${n}.` : null,
       penjelasan: `Pecahan selalu berbicara tentang bagian yang sama besar. ${adil ? `Bagiannya sama besar, jadi satu potong = 1/${n}.` : 'Karena ukurannya beda-beda, satu potong tidak bisa disebut 1/' + n + '.'}`,
       jebakan: !adil,
+      cara: adil
+        ? [
+            { judul: 'Syarat sama besar', langkah: [`1/${n} artinya satu dari ${n} bagian yang SAMA BESAR.`, `Di sini ${n} bagiannya memang sama besar, jadi satu potong = 1/${n}. Jawabannya: Ya.`] },
+            {
+              judul: 'Satukan kembali',
+              langkah: [`Kalau tiap potong 1/${n}, maka ${n} potong = ${n} × 1/${n} = ${n}/${n} = 1 ${benda.toLowerCase()} utuh.`, `Karena semua potong sama besar, ${n} potong itu memang pas satu utuh. Jawabannya: Ya.`],
+            },
+          ]
+        : [
+            { judul: 'Syarat sama besar', langkah: [`1/${n} artinya satu dari ${n} bagian yang SAMA BESAR.`, `Di sini ukurannya beda-beda, jadi potongan mana pun tidak bisa disebut 1/${n}. Jawabannya: Bukan.`] },
+            {
+              judul: 'Satukan kembali',
+              langkah: [
+                `Kalau sebuah potong memang 1/${n}, maka ${n} potong seukuran itu = ${n}/${n} = 1 ${benda.toLowerCase()} utuh.`,
+                `Potongan yang paling besar lebih besar dari potongan lain. ${n} potong seukuran yang terbesar akan lebih dari 1 utuh.`,
+                `Berarti potongan terbesar lebih dari 1/${n}. Jawabannya: Bukan.`,
+              ],
+            },
+          ],
     };
   },
 
@@ -181,6 +331,29 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `Tiap loncatan panjangnya 1/${b}. ${a} loncatan = ${a}/${b}.`,
       format: FORMAT,
       masukan: 'campuran',
+      cara: [
+        {
+          judul: 'Hitung loncatan dari 0',
+          langkah: [
+            `Jarak 0 ke 1 dibagi ${b}, jadi tiap loncatan panjangnya 1/${b}.`,
+            `P ada di garis bagi ke-${a}: ${a} loncatan × 1/${b} = ${a}/${b}.`,
+            ...(a === b ? [`${b}/${b} = 1, jadi P tepat di angka 1.`] : a > b ? [`Karena ${a} > ${b}, P sudah lewat angka 1: ${a}/${b} = ${teksCampuran(a, b)}.`] : []),
+          ],
+        },
+        {
+          judul: 'Patokan angka 1',
+          langkah:
+            a < b
+              ? [`Angka 1 ada di garis bagi ke-${b}.`, `P ada ${b - a} garis sebelum angka 1: 1 − ${b - a}/${b} = ${b}/${b} − ${b - a}/${b} = ${a}/${b}.`]
+              : a === b
+                ? [`Angka 1 ada di garis bagi ke-${b}.`, `P ada di garis ke-${a}, tepat di angka 1. Jadi P = 1 = ${a}/${b}.`]
+                : [
+                    `Angka 1 ada di garis bagi ke-${b}.`,
+                    `P ada ${a - b} garis sesudah angka 1: P = 1 + ${a - b}/${b} = ${teksCampuran(a, b)}.`,
+                    `Sebagai pecahan biasa: 1 × ${b} + ${a - b} = ${a}, jadi ${a}/${b}.`,
+                  ],
+        },
+      ],
     };
   },
   'garis-antara': (acak) => {
@@ -194,6 +367,28 @@ export const soal: Record<string, Pembangkit> = {
       pilihan: ['0 dan 1', '1 dan 2', '2 dan 3'],
       cocok: cocokTeks(benar),
       penjelasan: `${a} ÷ ${b} = ${bulat} sisa ${a % b}, jadi ${a}/${b} = ${teksCampuran(a, b)}: lebih dari ${bulat}, kurang dari ${bulat + 1}.`,
+      cara: [
+        {
+          judul: 'Bagi bersisa',
+          langkah: [
+            `${a} ÷ ${b} = ${bulat} sisa ${a % b}.`,
+            bulat === 0 ? `Hasil baginya 0, jadi ${a}/${b} kurang dari 1 (tapi lebih dari 0).` : `Jadi ${a}/${b} = ${teksCampuran(a, b)}: ${bulat} utuh lebih sedikit.`,
+            `Letaknya di antara ${bulat} dan ${bulat + 1}.`,
+          ],
+        },
+        {
+          judul: 'Bandingkan dengan angka bulat',
+          langkah: [
+            `Tulis angka bulat dengan penyebut ${b}: ${bulat} = ${bulat * b}/${b} dan ${bulat + 1} = ${(bulat + 1) * b}/${b}.`,
+            `${bulat * b} < ${a} < ${(bulat + 1) * b}, jadi ${bulat * b}/${b} < ${a}/${b} < ${(bulat + 1) * b}/${b}.`,
+            `Artinya ${a}/${b} ada di antara ${bulat} dan ${bulat + 1}.`,
+          ],
+        },
+        {
+          judul: 'Lewat desimal',
+          langkah: [`${a}/${b} = ${a} ÷ ${b} = ${teksDesimalTepat(a, b)}.`, `Angka sebelum koma adalah ${bulat}, jadi nilainya di antara ${bulat} dan ${bulat + 1}.`],
+        },
+      ],
     };
   },
   'garis-dekat-nol': (acak) => {
@@ -210,6 +405,31 @@ export const soal: Record<string, Pembangkit> = {
           : null,
       penjelasan: `Bagi 0 sampai 1 jadi ${kecil} bagian: loncatannya pendek sekali. 1/${kecil} < 1/${Math.min(m, n)}.`,
       jebakan: true,
+      cara: (() => {
+        const besar = Math.min(m, n);
+        const L = kpk(m, n);
+        return [
+          {
+            judul: 'Panjang loncatan',
+            langkah: [
+              `1/${besar}: jarak 0 ke 1 dibagi ${besar}. 1/${kecil}: jarak 0 ke 1 dibagi ${kecil}.`,
+              `Dibagi lebih banyak (${kecil}) berarti tiap loncatan lebih pendek.`,
+              `Loncatan 1/${kecil} berhenti lebih dekat ke 0. Jawabannya 1/${kecil}.`,
+            ],
+          },
+          {
+            judul: 'Samakan penyebut (KPK)',
+            langkah: [
+              `KPK(${m}, ${n}) = ${L}: 1/${besar} = ${L / besar}/${L} dan 1/${kecil} = ${L / kecil}/${L}.`,
+              `${L / kecil} < ${L / besar}, jadi 1/${kecil} lebih kecil dan lebih dekat ke 0.`,
+            ],
+          },
+          {
+            judul: 'Lewat desimal',
+            langkah: [`1/${besar} = ${teksDesimalTepat(1, besar)} dan 1/${kecil} = ${teksDesimalTepat(1, kecil)}.`, `${teksDesimalTepat(1, kecil)} lebih kecil, jadi 1/${kecil} lebih dekat ke 0.`],
+          },
+        ];
+      })(),
     };
   },
 
@@ -231,7 +451,21 @@ export const soal: Record<string, Pembangkit> = {
       format: 'isi pembilangnya saja',
       masukan: 'pecahan',
       penyebutTetap: b * k,
-      langkah: [`Penyebut ${b} jadi ${b * k}: dikali ${(b * k) / b}.`, `Pembilang ikut dikali ${k}: ${a} × ${k} = ${a * k}.`, `Jadi ${a}/${b} = ${a * k}/${b * k}.`],
+      cara: [
+        {
+          judul: 'Kali atas dan bawah',
+          langkah: [`Penyebut ${b} jadi ${b * k}: dikali ${k} (${b * k} ÷ ${b} = ${k}).`, `Pembilang ikut dikali ${k}: ${a} × ${k} = ${a * k}.`, `Jadi ${a}/${b} = ${a * k}/${b * k}.`],
+        },
+        {
+          judul: 'Bayangkan potongan',
+          langkah: [
+            `${a}/${b} artinya ${a} potong dari kue yang dipotong ${b}.`,
+            `Supaya kue jadi ${b * k} potong, setiap potong dibelah lagi menjadi ${k}.`,
+            `${a} potong × ${k} = ${a * k} potong kecil, jadi ${a * k}/${b * k}.`,
+          ],
+        },
+        { judul: 'Cek dengan menyederhanakan', langkah: [`Coba jawaban ${a * k}/${b * k}: bagi atas dan bawah dengan ${k}.`, `${a * k} ÷ ${k} = ${a} dan ${b * k} ÷ ${k} = ${b}, kembali ke ${a}/${b} ✓.`] },
+      ],
     };
   },
   'senilai-penyebut': (acak) => {
@@ -244,6 +478,21 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `${a} × ${k} = ${a * k}, jadi penyebut juga dikali ${k}: ${b} × ${k} = ${b * k}.`,
       format: 'jawab dengan angka saja',
       masukan: 'angka',
+      cara: [
+        {
+          judul: 'Kali atas dan bawah',
+          langkah: [`Pembilang ${a} jadi ${a * k}: dikali ${k} (${a * k} ÷ ${a} = ${k}).`, `Penyebut ikut dikali ${k}: ${b} × ${k} = ${b * k}.`, `Jadi ${a}/${b} = ${a * k}/${b * k}.`],
+        },
+        {
+          judul: 'Bayangkan potongan',
+          langkah: [
+            `${a}/${b}: kue dipotong ${b}, diambil ${a} potong.`,
+            `Supaya yang diambil jadi ${a * k} potong, setiap potong dibelah menjadi ${k}.`,
+            `Kue utuh sekarang punya ${b} × ${k} = ${b * k} potong kecil, jadi penyebutnya ${b * k}.`,
+          ],
+        },
+        { judul: 'Cek dengan menyederhanakan', langkah: [`Coba ${a * k}/${b * k}: bagi atas dan bawah dengan ${k}.`, `${a * k} ÷ ${k} = ${a} dan ${b * k} ÷ ${k} = ${b}, kembali ke ${a}/${b} ✓.`] },
+      ],
     };
   },
   'senilai-tambah': (acak) => {
@@ -258,6 +507,28 @@ export const soal: Record<string, Pembangkit> = {
         m === 'Ya' ? `Menambah mengubah nilainya. Yang membuat senilai adalah MENGALI (atau membagi) atas dan bawah dengan bilangan yang sama.` : null,
       penjelasan: `${a}/${b} ≈ ${(a / b).toFixed(2).replace('.', ',')}, sedangkan ${a + n}/${b + n} ≈ ${((a + n) / (b + n)).toFixed(2).replace('.', ',')}. Beda!`,
       jebakan: true,
+      cara: [
+        {
+          judul: 'Lewat desimal',
+          langkah: [`${a}/${b} = ${a} ÷ ${b} = ${teksDesimalTepat(a, b)}.`, `${a + n}/${b + n} = ${a + n} ÷ ${b + n} = ${teksDesimalTepat(a + n, b + n)}.`, `Nilainya beda, jadi tidak senilai. Jawabannya: Tidak.`],
+        },
+        {
+          judul: 'Kali silang',
+          langkah: [
+            `Dua pecahan senilai kalau hasil kali silangnya sama.`,
+            `${a} × ${b + n} = ${a * (b + n)} dan ${a + n} × ${b} = ${(a + n) * b}.`,
+            `${a * (b + n)} ≠ ${(a + n) * b}, jadi tidak senilai. Jawabannya: Tidak.`,
+          ],
+        },
+        {
+          judul: 'Bayangkan potongan',
+          langkah: [
+            `${a}/${b} kurang ${b - a} potong (ukuran 1/${b}) untuk jadi 1 utuh.`,
+            `${a + n}/${b + n} juga kurang ${b - a} potong, tapi ukurannya 1/${b + n}, lebih kecil.`,
+            `Kekurangannya lebih sedikit, jadi ${a + n}/${b + n} lebih dekat ke 1 dan lebih besar dari ${a}/${b}. Jawabannya: Tidak.`,
+          ],
+        },
+      ],
     };
   },
 
@@ -279,7 +550,13 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `FPB(${p}, ${q}) = ${g}. ${p} ÷ ${g} = ${s.a}, ${q} ÷ ${g} = ${s.b}.`,
       format: FORMAT,
       masukan: 'pecahan',
-      langkah: [`Cari FPB(${p}, ${q}) = ${g}.`, `Bagi pembilang: ${p} ÷ ${g} = ${s.a}.`, `Bagi penyebut: ${q} ÷ ${g} = ${s.b}.`, `Jadi ${p}/${q} = ${s.a}/${s.b}.`],
+      cara: [
+        { judul: 'Bagi dengan FPB', langkah: [`Cari FPB(${p}, ${q}) = ${g}.`, `Bagi pembilang: ${p} ÷ ${g} = ${s.a}.`, `Bagi penyebut: ${q} ÷ ${g} = ${s.b}.`, `Jadi ${p}/${q} = ${s.a}/${s.b}.`] },
+        { judul: 'Coret faktor prima', langkah: langkahFaktorPrima(p, q) },
+        adalahPrima(g)
+          ? { judul: 'Cek dengan mengali balik', langkah: [`Kalikan ${s.a}/${s.b} atas dan bawah dengan ${g}: ${s.a} × ${g} = ${p}, ${s.b} × ${g} = ${q} ✓.`, `FPB(${s.a}, ${s.b}) = 1, jadi ${s.a}/${s.b} tidak bisa disederhanakan lagi.`] }
+          : { judul: 'Bagi sedikit demi sedikit', langkah: langkahBertahap(p, q) },
+      ],
     };
   },
   'sederhana-cari-fpb': (acak) => {
@@ -299,6 +576,28 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `Dibagi FPB(${p}, ${q}) = ${k}: ${p}/${q} = ${x}/${y}.`,
       format: 'jawab dengan angka saja',
       masukan: 'angka',
+      cara: (() => {
+        const faktor = (n: number) => Array.from({ length: n }, (_, i) => i + 1).filter((i) => n % i === 0);
+        const sama = faktorSama(faktorisasiPrima(p), faktorisasiPrima(q));
+        return [
+          {
+            judul: 'Daftar faktor',
+            langkah: [`Faktor ${p}: ${faktor(p).join(', ')}.`, `Faktor ${q}: ${faktor(q).join(', ')}.`, `Faktor yang sama dan paling besar: ${k}. Itu FPB(${p}, ${q}), jadi dibagi ${k}.`],
+          },
+          {
+            judul: 'Faktor prima',
+            langkah: [
+              `${p} = ${tulisFaktor(p)} dan ${q} = ${tulisFaktor(q)}.`,
+              `Faktor prima yang dimiliki keduanya: ${sama.join(' × ')}${sama.length > 1 ? ` = ${k}` : ''}.`,
+              `Jadi FPB(${p}, ${q}) = ${k}, atas dan bawah dibagi ${k}.`,
+            ],
+          },
+          {
+            judul: 'Cek hasilnya',
+            langkah: [`${p} ÷ ${k} = ${x} dan ${q} ÷ ${k} = ${y}, jadi ${p}/${q} = ${x}/${y}.`, `${x} dan ${y} tidak punya faktor bersama selain 1, jadi ${x}/${y} sudah paling sederhana dalam satu langkah ✓.`],
+          },
+        ];
+      })(),
     };
   },
   'sederhana-setengah-jalan': (acak) => {
@@ -314,6 +613,20 @@ export const soal: Record<string, Pembangkit> = {
         m === 'Sudah' ? `${p / 2} dan ${q / 2} masih punya faktor bersama ${k / 2}. Pakai FPB(${p}, ${q}) = ${k} supaya selesai sekali jalan.` : null,
       penjelasan: `FPB(${p}, ${q}) = ${k}, jadi bentuk paling sederhananya ${x}/${y}.`,
       jebakan: true,
+      cara: [
+        {
+          judul: 'Cari FPB',
+          langkah: [`FPB(${p}, ${q}) = ${k}, bukan 2.`, `Dibagi ${k}: ${p}/${q} = ${x}/${y}. Itulah bentuk paling sederhana.`, `Dodi baru membagi 2, padahal bisa dibagi ${k}. Jadi ${p / 2}/${q / 2} belum paling sederhana. Jawabannya: Belum.`],
+        },
+        {
+          judul: 'Cek faktor bersama',
+          langkah: [
+            `Lihat ${p / 2} dan ${q / 2}: keduanya masih habis dibagi ${k / 2}.`,
+            `${p / 2} ÷ ${k / 2} = ${x} dan ${q / 2} ÷ ${k / 2} = ${y}, jadi ${p / 2}/${q / 2} = ${x}/${y}.`,
+            `Masih bisa disederhanakan, jadi jawabannya: Belum.`,
+          ],
+        },
+      ],
     };
   },
   'sederhana-cerita': (acak) => {
@@ -330,7 +643,25 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `${suka}/${total}, lalu dibagi FPB(${suka}, ${total}) = ${g}: ${teksPecahan(sa, sb)}.`,
       format: FORMAT,
       masukan: 'pecahan',
-      langkah: [`Bagian yang suka bakso: ${suka}/${total}.`, `FPB(${suka}, ${total}) = ${g}.`, `${suka} ÷ ${g} = ${sa} dan ${total} ÷ ${g} = ${sb}, jadi ${teksPecahan(sa, sb)}.`],
+      pahami: { diketahui: [`Banyak anak di kelas: ${total}.`, `Yang suka bakso: ${suka} anak.`], ditanya: 'Berapa bagian kelas yang suka bakso, dalam bentuk paling sederhana?' },
+      cara: denganJadi(
+        [
+          {
+            judul: 'Bagi dengan FPB',
+            langkah: [`Bagian yang suka bakso: ${suka}/${total}.`, `FPB(${suka}, ${total}) = ${g}.`, `${suka} ÷ ${g} = ${sa} dan ${total} ÷ ${g} = ${sb}, jadi ${teksPecahan(sa, sb)}.`],
+          },
+          {
+            judul: 'Kelompokkan anak',
+            langkah: [
+              `Bagi ${total} anak menjadi kelompok-kelompok berisi ${g} anak: ada ${total} ÷ ${g} = ${sb} kelompok.`,
+              `Anak yang suka bakso mengisi ${suka} ÷ ${g} = ${sa} kelompok.`,
+              `${sa} kelompok dari ${sb} kelompok = ${teksPecahan(sa, sb)}.`,
+            ],
+          },
+          { judul: 'Coret faktor prima', langkah: [`Bagian yang suka bakso: ${suka}/${total}.`, ...langkahFaktorPrima(suka, total)] },
+        ],
+        `Jadi, ${teksPecahan(sa, sb)} bagian kelas suka bakso.`,
+      ),
     };
   },
 
@@ -351,7 +682,28 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `Penyebut terkecil = KPK(${b}, ${d}) = ${L}.`,
       format: 'jawab dengan angka saja',
       masukan: 'angka',
-      langkah: [`Kelipatan ${b}: ${Array.from({ length: L / b }, (_, i) => (i + 1) * b).join(', ')}.`, `Kelipatan ${d}: ${Array.from({ length: L / d }, (_, i) => (i + 1) * d).join(', ')}.`, `Yang pertama muncul di keduanya: ${L}.`],
+      cara: (() => {
+        const [kecil, besar] = b < d ? [b, d] : [d, b];
+        const g = fpb(b, d);
+        return [
+          {
+            judul: 'Daftar kelipatan',
+            langkah: [`Kelipatan ${b}: ${Array.from({ length: L / b }, (_, i) => (i + 1) * b).join(', ')}.`, `Kelipatan ${d}: ${Array.from({ length: L / d }, (_, i) => (i + 1) * d).join(', ')}.`, `Yang pertama muncul di keduanya: ${L}.`],
+          },
+          {
+            judul: 'Kelipatan yang besar saja',
+            langkah: [
+              `Tulis kelipatan bilangan yang lebih besar (${besar}) satu per satu: ${Array.from({ length: L / besar }, (_, i) => (i + 1) * besar).join(', ')}.`,
+              `Berhenti di kelipatan pertama yang habis dibagi ${kecil}: ${L} ÷ ${kecil} = ${L / kecil}.`,
+              `Jadi penyebut terkecilnya ${L}.`,
+            ],
+          },
+          {
+            judul: 'Lewat FPB',
+            langkah: [`FPB(${b}, ${d}) = ${g}.`, `KPK = ${b} × ${d} ÷ FPB = ${b * d} ÷ ${g} = ${L}.`, g > 1 ? `Bandingkan: ${b} × ${d} = ${b * d} juga bisa dipakai, tapi ${L} lebih kecil.` : `FPB-nya 1, jadi KPK-nya sama dengan ${b} × ${d} = ${L}.`],
+          },
+        ];
+      })(),
       jebakan: L !== b * d,
     };
   },
@@ -376,7 +728,14 @@ export const soal: Record<string, Pembangkit> = {
       format: 'isi pembilangnya saja',
       masukan: 'pecahan',
       penyebutTetap: L,
-      langkah: [`${b} jadi ${L}: dikali ${L} ÷ ${b} = ${m}.`, `Pembilang ikut dikali ${m}: ${a} × ${m} = ${a * m}.`, `Jadi ${a}/${b} = ${a * m}/${L}.`],
+      cara: [
+        { judul: 'Cari pengalinya', langkah: [`${b} jadi ${L}: dikali ${L} ÷ ${b} = ${m}.`, `Pembilang ikut dikali ${m}: ${a} × ${m} = ${a * m}.`, `Jadi ${a}/${b} = ${a * m}/${L}.`] },
+        {
+          judul: 'Bayangkan potongan',
+          langkah: [`${a}/${b} artinya ${a} potong dari kue yang dipotong ${b}.`, `Supaya kue jadi ${L} potong, setiap potong dibelah lagi menjadi ${m}.`, `${a} potong × ${m} = ${a * m} potong kecil, jadi ${a * m}/${L}.`],
+        },
+        { judul: 'Cek dengan menyederhanakan', langkah: [`Coba ${a * m}/${L}: bagi atas dan bawah dengan ${m}.`, `${a * m} ÷ ${m} = ${a} dan ${L} ÷ ${m} = ${b}, kembali ke ${a}/${b} ✓.`] },
+      ],
       jebakan: true,
     };
   },
@@ -397,6 +756,24 @@ export const soal: Record<string, Pembangkit> = {
           : null,
       penjelasan: `Pembilangnya sama (${a} potong). Potongan per ${besar} lebih besar daripada per ${Math.max(m, n)}. Jadi ${a}/${besar} > ${a}/${Math.max(m, n)}.`,
       jebakan: true,
+      cara: (() => {
+        const kecil = Math.max(m, n);
+        const L = kpk(m, n);
+        return [
+          {
+            judul: 'Bandingkan ukuran potongan',
+            langkah: [`Pembilangnya sama: sama-sama ${a} potong.`, `Kue yang dibagi ${besar} potongannya lebih besar daripada yang dibagi ${kecil}.`, `${a} potong besar > ${a} potong kecil, jadi ${a}/${besar} > ${a}/${kecil}.`],
+          },
+          {
+            judul: 'Samakan penyebut (KPK)',
+            langkah: [`KPK(${m}, ${n}) = ${L}.`, `${a}/${besar} = ${(a * L) / besar}/${L} dan ${a}/${kecil} = ${(a * L) / kecil}/${L}.`, `${(a * L) / besar} > ${(a * L) / kecil}, jadi ${a}/${besar} lebih besar.`],
+          },
+          {
+            judul: 'Lewat desimal',
+            langkah: [`${a}/${besar} = ${teksDesimalTepat(a, besar)} dan ${a}/${kecil} = ${teksDesimalTepat(a, kecil)}.`, `${teksDesimalTepat(a, besar)} lebih besar, jadi ${a}/${besar} lebih besar.`],
+          },
+        ];
+      })(),
     };
   },
   'banding-tanda': (acak) => {
@@ -415,6 +792,7 @@ export const soal: Record<string, Pembangkit> = {
       pilihan: ['<', '=', '>'],
       cocok: cocokTeks(t),
       penjelasan: `Samakan penyebut jadi ${L}: ${(p.a * L) / p.b}/${L} dan ${(q.a * L) / q.b}/${L}. Jadi ${p.a}/${p.b} ${t} ${q.a}/${q.b}.`,
+      cara: caraBanding(p.a, p.b, q.a, q.b),
     };
   },
   'banding-cerita': (acak) => {
@@ -434,6 +812,11 @@ export const soal: Record<string, Pembangkit> = {
       pilihan: [x, y],
       cocok: cocokTeks(pemenang),
       penjelasan: `Samakan penyebut jadi ${L}: ${x} ${(p.a * L) / p.b}/${L}, ${y} ${(q.a * L) / q.b}/${L}. Jadi ${pemenang} makan lebih banyak.`,
+      pahami: {
+        diketahui: [`${x} makan ${p.a}/${p.b} ${benda}.`, `${y} makan ${q.a}/${q.b} ${benda}.`, `Ukuran ${benda} keduanya sama besar.`],
+        ditanya: 'Siapa yang makan lebih banyak?',
+      },
+      cara: denganJadi(caraBanding(p.a, p.b, q.a, q.b), `Jadi, ${pemenang} makan lebih banyak ${benda}.`),
     };
   },
 
@@ -458,7 +841,14 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `${w} utuh = ${w} × ${b} = ${w * b} potong per ${b}. Ditambah ${a}: ${w * b} + ${a} = ${p}. Jadi ${p}/${b}.`,
       format: FORMAT,
       masukan: 'pecahan',
-      langkah: [`${w} utuh = ${w} × ${b} = ${w * b} potong (tiap utuh berisi ${b} potong).`, `Tambah ${a} potong: ${w * b} + ${a} = ${p}.`, `Penyebut tetap ${b}: ${w} ${a}/${b} = ${p}/${b}.`],
+      cara: [
+        {
+          judul: 'Utuh × penyebut + pembilang',
+          langkah: [`${w} utuh = ${w} × ${b} = ${w * b} potong (tiap utuh berisi ${b} potong).`, `Tambah ${a} potong: ${w * b} + ${a} = ${p}.`, `Penyebut tetap ${b}: ${w} ${a}/${b} = ${p}/${b}.`],
+        },
+        soalCampuranKeBiasa(w, a, b).cara[1],
+        { judul: 'Cek dengan bagi bersisa', langkah: [`Coba ${p}/${b}: ${p} ÷ ${b} = ${w} sisa ${a}.`, `Hasil bagi ${w} jadi utuh, sisa ${a} jadi pembilang: ${w} ${a}/${b} ✓.`] },
+      ],
     };
   },
   'campuran-dari-biasa': (acak) => {
@@ -477,7 +867,11 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `${p} ÷ ${b} = ${w} sisa ${a}. Jadi ${w} loyang utuh dan ${a}/${b} loyang: ${w} ${a}/${b}.`,
       format: FORMAT_CAMPURAN,
       masukan: 'campuran',
-      langkah: [`Bagi pembilang dengan penyebut: ${p} ÷ ${b} = ${w} sisa ${a}.`, `Hasil bagi ${w} = loyang utuh, sisa ${a} = potongan per ${b}.`, `Jadi ${p}/${b} = ${w} ${a}/${b}.`],
+      cara: [
+        { judul: 'Bagi bersisa', langkah: [`Bagi pembilang dengan penyebut: ${p} ÷ ${b} = ${w} sisa ${a}.`, `Hasil bagi ${w} = loyang utuh, sisa ${a} = potongan per ${b}.`, `Jadi ${p}/${b} = ${w} ${a}/${b}.`] },
+        soalBiasaKeCampuran(p, b).cara[1],
+        { judul: 'Cek dengan mengali balik', langkah: [`Coba ${w} ${a}/${b}: ${w} × ${b} + ${a} = ${w * b} + ${a} = ${p}.`, `Hasilnya ${p}/${b}, sama dengan soalnya ✓.`] },
+      ],
     };
   },
   'campuran-jebakan': (acak) => {
@@ -504,6 +898,17 @@ export const soal: Record<string, Pembangkit> = {
               : null,
       penjelasan: `${w} × ${b} + ${a} = ${w * b + a}, jadi ${w} ${a}/${b} = ${benar}.`,
       jebakan: true,
+      cara: [
+        ...soalCampuranKeBiasa(w, a, b).cara.map((c) => ({ judul: c.judul, langkah: [...c.langkah.filter((l) => !l.startsWith('Bisa disederhanakan')), `Pilihan yang benar: ${benar}.`] })),
+        {
+          judul: 'Cek setiap pilihan',
+          langkah: [
+            `Pecahan biasa yang benar harus kembali jadi ${w} ${a}/${b} bila dibagi bersisa.`,
+            `${w * b + a} ÷ ${b} = ${w} sisa ${a} ✓. Pilihan lain tidak: misalnya ${w + a} ÷ ${b} = ${Math.floor((w + a) / b)} sisa ${(w + a) % b}.`,
+            `Pilihan yang benar: ${benar}.`,
+          ],
+        },
+      ],
     };
   },
 
@@ -556,11 +961,15 @@ export const soal: Record<string, Pembangkit> = {
       format: `${FORMAT_CAMPURAN} atau ${FORMAT}, paling sederhana`,
       masukan: 'campuran',
       jebakan: op === '×' || op === '÷',
-      langkah: [
-        `Ubah ke pecahan biasa: ${x.w} × ${x.b} + ${x.a} = ${px}, jadi ${tx} = ${px}/${x.b}.`,
-        `Begitu juga ${y.w} × ${y.b} + ${y.a} = ${py}, jadi ${ty} = ${py}/${y.b}.`,
-        ...langkahHitung(op, px, x.b, py, y.b),
-      ],
+      cara: (() => {
+        const awal = [`Ubah ke pecahan biasa: ${x.w} × ${x.b} + ${x.a} = ${px}, jadi ${tx} = ${px}/${x.b}.`, `Begitu juga ${y.w} × ${y.b} + ${y.a} = ${py}, jadi ${ty} = ${py}/${y.b}.`];
+        const cara1: Cara = { judul: (op === '+' || op === '−') && x.b === y.b ? 'Penyebut sudah sama' : JUDUL_CARA_1[op], langkah: [...awal, ...langkahHitung(op, px, x.b, py, y.b)] };
+        const lain = soalHitungCampuran(x.w, x.a, x.b, OP_ARENA[op], y.w, y.a, y.b)
+          .cara.slice(1)
+          .filter((c) => c.judul !== cara1.judul)
+          .map((c) => ({ judul: c.judul, langkah: c.langkah }));
+        return [cara1, ...lain].slice(0, 3);
+      })(),
     };
   },
 
@@ -580,15 +989,22 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `${N} dibagi ${b} kelompok sama besar: tiap kelompok ${satu}. Ambil ${a} kelompok: ${a} × ${satu} = ${hasil}.`,
       format: 'jawab dengan angka saja',
       masukan: 'angka',
-      langkah: [
-        `Bagi dengan penyebut: ${N} ÷ ${b} = ${satu} (itu 1/${b} dari ${N}).`,
-        a === 1 ? `Pembilangnya 1, jadi cukup satu bagian: ${satu}.` : `Kali dengan pembilang: ${a} × ${satu} = ${hasil}.`,
+      cara: [
+        {
+          judul: 'Bagi dulu, baru kali',
+          langkah: [
+            `Bagi dengan penyebut: ${N} ÷ ${b} = ${satu} (itu 1/${b} dari ${N}).`,
+            a === 1 ? `Pembilangnya 1, jadi cukup satu bagian: ${satu}.` : `Kali dengan pembilang: ${a} × ${satu} = ${hasil}.`,
+          ],
+        },
+        ...soalDari(a, b, N).cara.slice(1),
       ],
     };
   },
   'dari-bilangan-cerita': (acak) => {
     const jenis = pilihAcak(acak, ['uang', 'kelereng', 'kue', 'kelas'] as const);
     let a: number, b: number, N: number, tanya: string, satuan: string;
+    let diketahui: string[], ditanya: string, jadi: (n: string) => string;
     if (jenis === 'uang') {
       b = pilihAcak(acak, [2, 4, 5, 10] as const);
       a = acakBulat(acak, 1, b - 1);
@@ -597,6 +1013,9 @@ export const soal: Record<string, Pembangkit> = {
       const pakai = pilihAcak(acak, ['makan dan jajan', 'ongkos transportasi', 'ditabung', 'membeli buku'] as const);
       tanya = `Uang saku Kak Dimas sebulan ${rupiah(N)}. Sebanyak ${a}/${b} dari uang itu untuk ${pakai}. Berapa rupiah itu?`;
       satuan = 'rupiah';
+      diketahui = [`Uang saku sebulan ${rupiah(N)}.`, `Bagian untuk ${pakai}: ${a}/${b}.`];
+      ditanya = `Berapa rupiah uang untuk ${pakai}?`;
+      jadi = (n) => `Jadi, uang untuk ${pakai} Rp${n}.`;
     } else {
       b = pilihAcak(acak, [2, 3, 4, 5, 6, 8] as const);
       a = acakBulat(acak, 1, b - 1);
@@ -605,12 +1024,21 @@ export const soal: Record<string, Pembangkit> = {
       if (jenis === 'kelereng') {
         tanya = `Budi punya ${N} kelereng. ${a}/${b} dari kelerengnya berwarna biru. Ada berapa kelereng biru?`;
         satuan = 'kelereng';
+        diketahui = [`Kelereng Budi: ${N} butir.`, `Yang berwarna biru: ${a}/${b} dari semuanya.`];
+        ditanya = 'Ada berapa kelereng biru?';
+        jadi = (n) => `Jadi, ada ${n} kelereng biru.`;
       } else if (jenis === 'kue') {
         tanya = `Ibu membuat ${N} kue nastar. ${a}/${b} dari kue itu dibagikan ke tetangga. Berapa kue yang dibagikan?`;
         satuan = 'kue';
+        diketahui = [`Kue nastar buatan Ibu: ${N} kue.`, `Yang dibagikan ke tetangga: ${a}/${b} dari semuanya.`];
+        ditanya = 'Berapa kue yang dibagikan?';
+        jadi = (n) => `Jadi, ada ${n} kue nastar yang dibagikan ke tetangga.`;
       } else {
         tanya = `Di kelas ada ${N} siswa. ${a}/${b} dari mereka ikut pramuka. Berapa siswa yang ikut pramuka?`;
         satuan = 'siswa';
+        diketahui = [`Siswa di kelas: ${N} orang.`, `Yang ikut pramuka: ${a}/${b} dari mereka.`];
+        ditanya = 'Berapa siswa yang ikut pramuka?';
+        jadi = (n) => `Jadi, ada ${n} siswa yang ikut pramuka.`;
       }
     }
     const satu = N / b;
@@ -624,11 +1052,23 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `"${a}/${b} dari ${N}": ${N} ÷ ${b} = ${satu}, lalu ${a} × ${satu} = ${hasil}. Jadi ${tulis(hasil)}.`,
       format: jenis === 'uang' ? 'jawab dengan angka saja, mis. 120000' : 'jawab dengan angka saja',
       masukan: 'angka',
-      langkah: [
-        `Kata "dari" artinya kali: ${a}/${b} × ${N}.`,
-        `Bagi dulu dengan penyebut: ${N} ÷ ${b} = ${satu}.`,
-        `Kali dengan pembilang: ${a} × ${satu} = ${hasil}.`,
-      ],
+      pahami: { diketahui, ditanya },
+      cara: (() => {
+        const f = (n: number) => n.toLocaleString('id-ID');
+        const cara: Cara[] = [
+          {
+            judul: 'Bagi dulu, baru kali',
+            langkah: [`Kata "dari" artinya kali: ${a}/${b} × ${f(N)}.`, `Bagi dulu dengan penyebut: ${f(N)} ÷ ${b} = ${f(satu)}.`, `Kali dengan pembilang: ${a} × ${f(satu)} = ${f(hasil)}.`],
+          },
+          { judul: 'Kali dulu, baru bagi', langkah: [`${a}/${b} × ${f(N)} = ${a} × ${f(N)} ÷ ${b}.`, `${a} × ${f(N)} = ${f(a * N)}.`, `${f(a * N)} ÷ ${b} = ${f(hasil)}.`] },
+        ];
+        const persen = PERSEN[b];
+        if (persen) {
+          const p = persen * a;
+          cara.push({ judul: 'Lewat persen', langkah: [`${a}/${b} = ${p}%, artinya ${p} dari setiap 100.`, `${p}% dari ${f(N)} = ${p} × ${f(N)} ÷ 100.`, `${p} × ${f(N)} = ${f(p * N)}, lalu ÷ 100 = ${f(hasil)}.`] });
+        }
+        return denganJadi(cara, jadi(f(hasil)));
+      })(),
     };
   },
   'dari-bilangan-jebakan': (acak) => {
@@ -651,7 +1091,10 @@ export const soal: Record<string, Pembangkit> = {
       format: 'jawab dengan angka saja',
       masukan: 'angka',
       jebakan: true,
-      langkah: [`Penyebut ${b} = dibagi jadi ${b} bagian: ${N} ÷ ${b} = ${satu}.`, `Pembilang ${a} = ambil ${a} bagian: ${a} × ${satu} = ${hasil}.`],
+      cara: [
+        { judul: 'Bagi dulu, baru kali', langkah: [`Penyebut ${b} = dibagi jadi ${b} bagian: ${N} ÷ ${b} = ${satu}.`, `Pembilang ${a} = ambil ${a} bagian: ${a} × ${satu} = ${hasil}.`] },
+        ...soalDari(a, b, N).cara.slice(1),
+      ],
     };
   },
 
@@ -670,7 +1113,7 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `KPK(${b}, ${d}) = ${m.b}. ${(a * m.b) / b}/${m.b} + ${(c * m.b) / d}/${m.b} = ${m.a}/${m.b}${fpb(m.a, m.b) > 1 ? `, disederhanakan dengan FPB ${fpb(m.a, m.b)} jadi ${teksPecahan(h.a, h.b)}` : ''}.`,
       format: `${FORMAT} atau ${FORMAT_CAMPURAN}`,
       masukan: 'campuran',
-      langkah: langkahHitung('+', a, b, c, d),
+      cara: caraHitung('+', a, b, c, d),
     };
   },
   'tambah-jebakan': (acak) => {
@@ -689,7 +1132,7 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `KPK(${b}, ${d}) = ${m.b}. ${a}/${b} + ${c}/${d} = ${(a * m.b) / b}/${m.b} + ${(c * m.b) / d}/${m.b} = ${m.a}/${m.b}${m.b !== h.b ? ` = ${teksPecahan(h.a, h.b)}` : ''}.`,
       format: FORMAT,
       masukan: 'pecahan',
-      langkah: langkahHitung('+', a, b, c, d),
+      cara: caraHitung('+', a, b, c, d),
       jebakan: true,
     };
   },
@@ -713,7 +1156,7 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `KPK(${p.b}, ${q.b}) = ${m.b}. ${(p.a * m.b) / p.b}/${m.b} − ${(q.a * m.b) / q.b}/${m.b} = ${m.a}/${m.b}${h.b !== m.b ? ` = ${teksPecahan(h.a, h.b)}` : ''}.`,
       format: FORMAT,
       masukan: 'pecahan',
-      langkah: langkahHitung('−', p.a, p.b, q.a, q.b),
+      cara: caraHitung('−', p.a, p.b, q.a, q.b),
     };
   },
   'tambah-cerita': (acak) => {
@@ -738,7 +1181,15 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `${p.a}/${p.b} ${op} ${q.a}/${q.b}: samakan penyebut jadi ${kpk(p.b, q.b)}, hasilnya ${teksPecahan(h.a, h.b)}.`,
       format: kue ? `${FORMAT} atau ${FORMAT_CAMPURAN}` : FORMAT,
       masukan: kue ? 'campuran' : 'pecahan',
-      langkah: langkahHitung(op, p.a, p.b, q.a, q.b),
+      pahami: kue
+        ? { diketahui: [`Terigu untuk adonan: ${p.a}/${p.b} kg.`, `Terigu untuk taburan: ${q.a}/${q.b} kg.`], ditanya: 'Berapa kg terigu seluruhnya?' }
+        : { diketahui: [`Isi tangki mula-mula: ${p.a}/${p.b} bagian.`, `Terpakai di perjalanan: ${q.a}/${q.b} tangki.`], ditanya: 'Berapa bagian tangki yang tersisa?' },
+      cara: denganJadi(
+        caraHitung(op, p.a, p.b, q.a, q.b, [kue ? `Seluruhnya artinya dijumlah: ${p.a}/${p.b} + ${q.a}/${q.b}.` : `Tersisa artinya dikurang: ${p.a}/${p.b} − ${q.a}/${q.b}.`]),
+        kue
+          ? `Jadi, terigu seluruhnya ${teksPecahan(h.a, h.b)}${h.a > h.b ? ` (= ${teksCampuran(h.a, h.b)})` : ''} kg.`
+          : `Jadi, bensin yang tersisa ${teksPecahan(h.a, h.b)} tangki.`,
+      ),
     };
   },
 
@@ -758,7 +1209,7 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `Atas × atas: ${p.a} × ${q.a} = ${p.a * q.a}. Bawah × bawah: ${p.b} × ${q.b} = ${p.b * q.b}. ${p.a * q.a}/${p.b * q.b}${fpb(p.a * q.a, p.b * q.b) > 1 ? `, disederhanakan dengan FPB ${fpb(p.a * q.a, p.b * q.b)} jadi ${teksPecahan(h.a, h.b)}` : ''}.`,
       format: FORMAT,
       masukan: 'pecahan',
-      langkah: langkahHitung('×', p.a, p.b, q.a, q.b),
+      cara: caraHitung('×', p.a, p.b, q.a, q.b),
     };
   },
   'kali-membesar': (acak) => {
@@ -779,15 +1230,64 @@ export const soal: Record<string, Pembangkit> = {
             : null,
       penjelasan: `${x}/${y} × ${N} = ${teksCampuran((x * N) / fpb(x * N, y), y / fpb(x * N, y))}. Dikali bilangan ${besar ? 'lebih dari 1 → membesar' : 'kurang dari 1 → mengecil'}.`,
       jebakan: !besar,
+      cara: (() => {
+        const g = fpb(x * N, y);
+        const hasil = teksCampuran((x * N) / g, y / g);
+        const jawab = besar ? 'lebih besar' : 'lebih kecil';
+        return [
+          {
+            judul: 'Bandingkan pengali dengan 1',
+            langkah: [
+              besar ? `${x}/${y}: pembilang ${x} lebih besar dari penyebut ${y}, jadi ${x}/${y} lebih dari 1.` : `${x}/${y}: pembilang ${x} lebih kecil dari penyebut ${y}, jadi ${x}/${y} kurang dari 1.`,
+              `Dikali bilangan ${besar ? 'lebih dari 1, hasilnya membesar' : 'kurang dari 1, hasilnya mengecil'}. Jawabannya: ${jawab}.`,
+            ],
+          },
+          {
+            judul: 'Arti "dari"',
+            langkah: besar
+              ? [`${x}/${y} = 1 + ${a}/${y}.`, `Jadi ${x}/${y} × ${N} = ${N} utuh ditambah ${a}/${y} dari ${N} lagi.`, `Pasti lebih dari ${N}. Jawabannya: ${jawab}.`]
+              : [`${x}/${y} × ${N} artinya ${x}/${y} dari ${N}: hanya ${x} dari ${y} bagian ${N}.`, `Sebagian saja, tidak sampai seluruh ${N}. Jawabannya: ${jawab}.`],
+          },
+          {
+            judul: 'Hitung untuk mengecek',
+            langkah: [`${x}/${y} × ${N} = ${x} × ${N} ÷ ${y} = ${x * N} ÷ ${y} = ${hasil}.`, `${hasil} ${besar ? '>' : '<'} ${N}, cocok: ${jawab} ✓.`],
+          },
+        ];
+      })(),
     };
   },
   'kali-cerita': (acak) => {
-    const [p, q, kisah] = pilihAcak(acak, [
-      [{ a: 1, b: 2 }, { a: 3, b: 4 }, 'Resep kue butuh 3/4 gelas gula. Kamu hanya membuat 1/2 resep. Berapa gelas gula yang kamu pakai?'],
-      [{ a: 2, b: 3 }, { a: 1, b: 2 }, 'Tersisa 1/2 martabak. Kakak makan 2/3 dari sisa itu. Berapa bagian martabak utuh yang kakak makan?'],
-      [{ a: 3, b: 4 }, { a: 2, b: 3 }, 'Cokelat batangan tinggal 2/3. Kamu bagikan 3/4 dari sisa itu ke teman. Berapa bagian cokelat utuh yang kamu bagikan?'],
-      [{ a: 1, b: 3 }, { a: 3, b: 5 }, 'Tangki motor berisi 3/5 bagian. Perjalanan ke sekolah memakai 1/3 dari isi itu. Berapa bagian tangki yang terpakai?'],
-      [{ a: 1, b: 4 }, { a: 2, b: 3 }, 'Sebidang kebun 2/3 ditanami cabai. 1/4 dari bagian cabai itu sudah dipanen. Berapa bagian kebun yang sudah dipanen?'],
+    const [p, q, kisah, cerita] = pilihAcak(acak, [
+      [
+        { a: 1, b: 2 },
+        { a: 3, b: 4 },
+        'Resep kue butuh 3/4 gelas gula. Kamu hanya membuat 1/2 resep. Berapa gelas gula yang kamu pakai?',
+        { diketahui: ['Satu resep butuh 3/4 gelas gula.', 'Yang dibuat hanya 1/2 resep.'], ditanya: 'Berapa gelas gula yang kamu pakai?', jadi: (h: string) => `Jadi, gula yang kamu pakai ${h} gelas.` },
+      ],
+      [
+        { a: 2, b: 3 },
+        { a: 1, b: 2 },
+        'Tersisa 1/2 martabak. Kakak makan 2/3 dari sisa itu. Berapa bagian martabak utuh yang kakak makan?',
+        { diketahui: ['Sisa martabak: 1/2.', 'Kakak makan 2/3 dari sisa itu.'], ditanya: 'Berapa bagian martabak utuh yang kakak makan?', jadi: (h: string) => `Jadi, kakak makan ${h} martabak utuh.` },
+      ],
+      [
+        { a: 3, b: 4 },
+        { a: 2, b: 3 },
+        'Cokelat batangan tinggal 2/3. Kamu bagikan 3/4 dari sisa itu ke teman. Berapa bagian cokelat utuh yang kamu bagikan?',
+        { diketahui: ['Sisa cokelat: 2/3 batang.', 'Yang dibagikan: 3/4 dari sisa itu.'], ditanya: 'Berapa bagian cokelat utuh yang kamu bagikan?', jadi: (h: string) => `Jadi, cokelat yang kamu bagikan ${h} batang utuh.` },
+      ],
+      [
+        { a: 1, b: 3 },
+        { a: 3, b: 5 },
+        'Tangki motor berisi 3/5 bagian. Perjalanan ke sekolah memakai 1/3 dari isi itu. Berapa bagian tangki yang terpakai?',
+        { diketahui: ['Isi tangki: 3/5 bagian.', 'Terpakai 1/3 dari isi itu.'], ditanya: 'Berapa bagian tangki yang terpakai?', jadi: (h: string) => `Jadi, bensin yang terpakai ${h} tangki.` },
+      ],
+      [
+        { a: 1, b: 4 },
+        { a: 2, b: 3 },
+        'Sebidang kebun 2/3 ditanami cabai. 1/4 dari bagian cabai itu sudah dipanen. Berapa bagian kebun yang sudah dipanen?',
+        { diketahui: ['Bagian kebun yang ditanami cabai: 2/3.', 'Sudah dipanen 1/4 dari bagian cabai itu.'], ditanya: 'Berapa bagian kebun yang sudah dipanen?', jadi: (h: string) => `Jadi, ${h} bagian kebun sudah dipanen.` },
+      ],
     ] as const);
     const h = hitung('×', p.a, p.b, q.a, q.b);
     return {
@@ -798,7 +1298,8 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `"${p.a}/${p.b} dari ${q.a}/${q.b}" = ${p.a}/${p.b} × ${q.a}/${q.b} = ${p.a * q.a}/${p.b * q.b}${fpb(p.a * q.a, p.b * q.b) > 1 ? ` = ${teksPecahan(h.a, h.b)}` : ''}.`,
       format: FORMAT,
       masukan: 'pecahan',
-      langkah: [`Kata "dari" artinya kali: ${p.a}/${p.b} × ${q.a}/${q.b}.`, ...langkahHitung('×', p.a, p.b, q.a, q.b)],
+      pahami: { diketahui: [...cerita.diketahui], ditanya: cerita.ditanya },
+      cara: denganJadi(caraHitung('×', p.a, p.b, q.a, q.b, [`Kata "dari" artinya kali: ${p.a}/${p.b} × ${q.a}/${q.b}.`]), cerita.jadi(teksPecahan(h.a, h.b))),
     };
   },
 
@@ -820,7 +1321,7 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `${p.a}/${p.b} × ${q.b}/${q.a} = ${p.a * q.b}/${p.b * q.a}${fpb(p.a * q.b, p.b * q.a) > 1 ? ` = ${teksPecahan(h.a, h.b)}` : ''}.`,
       format: `${FORMAT} atau ${FORMAT_CAMPURAN}`,
       masukan: 'campuran',
-      langkah: langkahHitung('÷', p.a, p.b, q.a, q.b),
+      cara: caraHitung('÷', p.a, p.b, q.a, q.b),
     };
   },
   'bagi-membesar': (acak) => {
@@ -837,7 +1338,11 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `Tiap utuh berisi ${k} potong 1/${k}. ${n} utuh berisi ${n} × ${k} = ${n * k} potong. Hasilnya lebih BESAR dari ${n}!`,
       format: 'jawab dengan angka saja',
       masukan: 'angka',
-      langkah: [`Pertanyaannya: ada berapa potong 1/${k} di dalam ${n} utuh?`, `Tiap utuh berisi ${k} potong 1/${k}.`, `${n} × ${k} = ${n * k}.`],
+      cara: [
+        { judul: 'Ada berapa potong?', langkah: [`Pertanyaannya: ada berapa potong 1/${k} di dalam ${n} utuh?`, `Tiap utuh berisi ${k} potong 1/${k}.`, `${n} × ${k} = ${n * k}.`] },
+        { judul: 'Kali kebalikan', langkah: [`Balik pembaginya: 1/${k} menjadi ${k}/1 = ${k}. Tanda ÷ menjadi ×.`, `${n} × ${k} = ${n * k}.`] },
+        { judul: 'Cek dengan perkalian', langkah: [`Kalau ${n} ÷ 1/${k} = ${n * k}, maka ${n * k} × 1/${k} harus kembali ke ${n}.`, `${n * k} × 1/${k} = ${n * k}/${k} = ${n} ✓.`] },
+      ],
       jebakan: true,
     };
   },
@@ -860,11 +1365,44 @@ export const soal: Record<string, Pembangkit> = {
       penjelasan: `${teksPecahan(ta, tb)} ÷ ${q.a}/${q.b} = ${teksPecahan(ta, tb)} × ${q.b}/${q.a} = ${n}.`,
       format: 'jawab dengan angka saja',
       masukan: 'angka',
-      langkah: [
-        ...(ta > tb && tb > 1 ? [`Ubah dulu ke pecahan biasa: ${teksCampuran(ta, tb)} = ${ta}/${tb}.`] : []),
-        `Kita mencari ada berapa ${q.a}/${q.b} di dalam ${teksPecahan(ta, tb)}: itu pembagian.`,
-        ...langkahHitung('÷', ta, tb, q.a, q.b),
-      ],
+      pahami: {
+        diketahui: [`Seluruhnya ada ${teksCampuran(ta, tb)} ${kisah[0]}.`, `Setiap ${kisah[2]} diisi ${q.a}/${q.b} ${kisah[0].split(' ')[0]}.`],
+        ditanya: `Berapa ${kisah[2]} yang terisi?`,
+      },
+      cara: (() => {
+        const T = kpk(tb, q.b);
+        const [p1, p2] = [(ta * T) / tb, (q.a * T) / q.b];
+        const satuan = kisah[0].split(' ')[0];
+        const kali = n * q.a;
+        return denganJadi(
+          [
+            {
+              judul: 'Kali kebalikan',
+              langkah: [
+                ...(ta > tb && tb > 1 ? [`Ubah dulu ke pecahan biasa: ${teksCampuran(ta, tb)} = ${ta}/${tb}.`] : tb === 1 ? [`Tulis ${ta} sebagai pecahan: ${ta} = ${ta}/1.`] : []),
+                `Kita mencari ada berapa ${q.a}/${q.b} di dalam ${teksPecahan(ta, tb)}: itu pembagian.`,
+                ...langkahHitung('÷', ta, tb, q.a, q.b),
+              ],
+            },
+            {
+              judul: 'Hitung potongan',
+              langkah: [
+                `Samakan penyebut jadi ${T}: seluruhnya ${teksPecahan(ta, tb)}${tb === T ? '' : ` = ${p1}/${T}`} ${satuan}, satu ${kisah[2]} ${q.a}/${q.b}${q.b === T ? '' : ` = ${p2}/${T}`} ${satuan}.`,
+                `Artinya ada ${p1} potong berukuran 1/${T}, dan satu ${kisah[2]} butuh ${p2} potong.`,
+                `${p1} ÷ ${p2} = ${n}.`,
+              ],
+            },
+            {
+              judul: 'Cek dengan perkalian',
+              langkah: [
+                `Coba ${n} ${kisah[2]}: ${n} × ${q.a}/${q.b} = ${kali}/${q.b}${`${kali}/${q.b}` !== teksCampuran(ta, tb) ? ` = ${teksCampuran(ta, tb)}` : ''} ${satuan}.`,
+                `Pas sama dengan seluruhnya (${teksCampuran(ta, tb)} ${satuan}) ✓.`,
+              ],
+            },
+          ],
+          `Jadi, ada ${n} ${kisah[2]} yang terisi.`,
+        );
+      })(),
     };
   },
 };
