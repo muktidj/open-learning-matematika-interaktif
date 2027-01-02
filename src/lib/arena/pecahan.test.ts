@@ -7,12 +7,12 @@ const keKotak = (jawab: string) => jawab.replace(/ \(atau .*\)$/, '');
 
 describe('setiap mode arena', () => {
   for (const mode of MODE_PECAHAN) {
-    it(`${mode.id}: 300 soal acak, jawaban benar diterima dan punya langkah`, () => {
+    it(`${mode.id}: 300 soal acak, jawaban benar diterima dan punya banyak cara`, () => {
       for (let i = 0; i < 300; i++) {
         const s = mode.acak(Math.random);
         const benar = s.pilihan ? s.jawab.split(' ')[1] : keKotak(s.jawab);
         expect(s.cocok(benar), `${s.tanya} → ${benar}`).toBe(true);
-        expect(s.langkah?.length).toBeGreaterThan(0);
+        expect(s.cara.length).toBeGreaterThan(1);
       }
     });
     it(`${mode.id}: isian contoh menghasilkan soal`, () => {

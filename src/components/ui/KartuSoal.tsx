@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import type { Soal } from '~/lib/soal/jenis.ts';
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import type { Cara, Soal } from '~/lib/soal/jenis.ts';
 import KotakJawab from './KotakJawab.tsx';
 import TeksMat from './TeksMat.tsx';
 import { rayakan } from './rayakan.ts';
@@ -107,14 +107,15 @@ export default function KartuSoal({ soal: s, kunci, dijawab, lanjut, atas }: Pro
             </p>
           )}
           {s.penjelasan && <TeksMat as="p" teks={s.penjelasan} />}
-          {s.langkah && s.langkah.length > 0 && (
-            <>
-              <h4 className="ks-judul-langkah">Langkahnya</h4>
-              <ol className="ks-langkah">
-                {s.langkah.map((l, i) => <TeksMat key={i} as="li" teks={l} />)}
-              </ol>
-            </>
+          {s.pahami && (
+            <div className="ks-pahami">
+              <h4 className="ks-judul-langkah">Pahami soalnya</h4>
+              <p><strong>Diketahui:</strong></p>
+              <ul>{s.pahami.diketahui.map((d, i) => <TeksMat key={i} as="li" teks={d} />)}</ul>
+              <p><strong>Ditanya:</strong> <TeksMat teks={s.pahami.ditanya} /></p>
+            </div>
           )}
+          {s.cara.length > 0 && <DaftarCara cara={s.cara} kunci={kunci} />}
           {lanjut && (
             <button className="btn utama" onClick={lanjut.aksi} autoFocus>
               {lanjut.label}
@@ -122,6 +123,50 @@ export default function KartuSoal({ soal: s, kunci, dijawab, lanjut, atas }: Pro
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Tab Cara 1 / Cara 2 / Cara 3 (pola tablist WAI-ARIA: panah kiri/kanan, Home, End). */
+function DaftarCara({ cara, kunci }: { cara: Cara[]; kunci: unknown }) {
+  const id = useId();
+  const [pilih, setPilih] = useState(0);
+  const [kunciLama, setKunciLama] = useState(kunci);
+  const tombol = useRef<(HTMLButtonElement | null)[]>([]);
+  if (kunci !== kunciLama) { setKunciLama(kunci); setPilih(0); }
+  const k = Math.min(pilih, cara.length - 1);
+
+  function tekan(e: KeyboardEvent) {
+    const n = cara.length;
+    const ke = e.key === 'ArrowRight' ? (k + 1) % n : e.key === 'ArrowLeft' ? (k - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
+    if (ke < 0) return;
+    e.preventDefault();
+    setPilih(ke);
+    tombol.current[ke]?.focus();
+  }
+
+  return (
+    <div className="ks-cara">
+      <h4 className="ks-judul-langkah">{cara.length > 1 ? `Ada ${cara.length} cara menyelesaikannya` : 'Langkahnya'}</h4>
+      {cara.length > 1 && (
+        <div className="ks-tab" role="tablist" aria-label="Cara menyelesaikan" onKeyDown={tekan}>
+          {cara.map((c, i) => (
+            <button
+              key={i} type="button" role="tab" id={`${id}-t${i}`} aria-controls={`${id}-p${i}`}
+              aria-selected={i === k} tabIndex={i === k ? 0 : -1}
+              ref={(el) => { tombol.current[i] = el; }} onClick={() => setPilih(i)}
+            >
+              <span className="ks-tab-no">Cara {i + 1}</span> <span className="ks-tab-judul">{c.judul}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div role={cara.length > 1 ? 'tabpanel' : undefined} id={`${id}-p${k}`} aria-labelledby={cara.length > 1 ? `${id}-t${k}` : undefined} className="ks-panel">
+        {cara.length === 1 && <p className="ks-tab-judul">{cara[0].judul}</p>}
+        <ol className="ks-langkah">
+          {cara[k].langkah.map((l, i) => <TeksMat key={i} as="li" teks={l} />)}
+        </ol>
+      </div>
     </div>
   );
 }
@@ -138,4 +183,16 @@ const CSS = `
 .ks-langkah{margin:0 0 16px;padding-left:1.6em}
 .ks-langkah li{padding:6px 0;border-bottom:1.5px dashed var(--kotak)}
 .ks-langkah li::marker{font:700 18px var(--tulisan);color:var(--pulpen)}
+.ks-pahami{margin:12px 0;padding:10px 16px;border:2px dashed var(--tinta);border-radius:var(--r);background:var(--kertas)}
+.ks-pahami ul{margin:0 0 6px;padding-left:1.4em}
+.ks-pahami p{margin:6px 0}
+.ks-tab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.ks-tab button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 14px;border:2px solid var(--tinta);border-bottom-width:0;border-radius:10px 10px 0 0;background:var(--kotak);color:var(--tinta);font:inherit;cursor:pointer;text-align:left}
+.ks-tab button[aria-selected=true]{background:var(--stabilo);color:#1f3c88}
+.ks-tab button:focus-visible{outline:3px solid var(--pulpen);outline-offset:2px}
+.ks-tab-no{font:700 17px var(--tulisan)}
+.ks-tab-judul{font-size:14px;font-weight:700}
+.ks-panel{border:2px solid var(--tinta);border-radius:0 10px 10px 10px;padding:8px 16px 4px;margin-bottom:16px;background:var(--sel)}
+.ks-panel .ks-langkah{margin-bottom:8px}
+.ks-cara > .ks-panel:first-child, .ks-cara h4 + .ks-panel{border-radius:10px}
 `;
