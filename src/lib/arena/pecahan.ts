@@ -3,7 +3,7 @@
  * Semua soal mengikuti tipe Soal (src/lib/soal/jenis.ts) sehingga bisa dipakai KartuSoal.
  */
 import { acakBulat, fpb, kpk, pilihAcak } from '../matematika.ts';
-import type { Soal } from '../soal/jenis.ts';
+import type { Cara, Soal } from '../soal/jenis.ts';
 import { angka, bacaKotak, type BabArena, type ModeArena } from './jenis.ts';
 
 type Op = '+' | '-' | '*' | '/';
@@ -44,56 +44,105 @@ const cocokSederhana = (n: number, d: number) => (m: string) => samaNilai(m, n, 
 /* ------------------------------------------------------------ hitung */
 
 interface HasilHitung {
-  langkah: string[];
-  n: number; // hasil sebelum disederhanakan
+  cara: Cara[];
+  n: number; // hasil sebelum disederhanakan (cara 1)
   d: number;
   N: number; // hasil paling sederhana
   D: number;
 }
 
-/** Hitung a/b (op) c/d langkah demi langkah, penyebut disamakan dengan KPK. */
+/** Langkah penutup: sederhanakan n/d dan tulis sebagai campuran bila perlu. */
+function akhiri(n: number, d: number): string[] {
+  if (n === 0) return ['Pembilangnya 0, jadi hasilnya 0.'];
+  const g = fpb(n, d), N = n / g, D = d / g;
+  const l = [g > 1 ? `Sederhanakan dengan FPB(${n}, ${d}) = ${g}: ${P(n, d)} = ${V(N, D)}.` : `${P(n, d)} sudah paling sederhana.`];
+  if (N > D && D > 1) l.push(`Sebagai pecahan campuran: ${V(N, D)} = ${campuran(N, D)}.`);
+  return l;
+}
+
+/** Hitung a/b (op) c/d dengan 2–3 cara berbeda. Cara 1 = cara yang diajarkan di unit. */
 export function hitung(a: number, b: number, o: Op, c: number, d: number): HasilHitung {
   const s = SIMBOL[o];
-  const langkah: string[] = [];
+  const cara: Cara[] = [];
   let n: number, den: number;
   if (o === '+' || o === '-') {
     const f = (x: number, y: number) => (o === '+' ? x + y : x - y);
+    const kata = o === '+' ? 'dijumlah' : 'dikurang';
     if (b === d) {
       n = f(a, c);
       den = b;
-      langkah.push(`Penyebut sudah sama (${b}). Langsung hitung pembilangnya: ${a} ${s} ${c} = ${n}.`);
+      cara.push({ judul: 'Penyebut sudah sama', langkah: [`Penyebut keduanya ${b}. Langsung hitung pembilangnya: ${a} ${s} ${c} = ${n}.`, `Penyebut tetap ${b}: ${P(n, b)}.`, ...akhiri(n, b)] });
+      cara.push({
+        judul: 'Bayangkan potongan',
+        langkah: [`Bayangkan kue dipotong ${b} sama besar. ${P(a, b)} = ${a} potong, ${P(c, b)} = ${c} potong.`, `${a} potong ${s} ${c} potong = ${n} potong. Ukuran potongnya tidak berubah, tetap per ${b}.`, `Jadi ${P(n, b)}.`, ...akhiri(n, b)],
+      });
     } else {
       const T = kpk(b, d), k1 = T / b, k2 = T / d;
-      langkah.push(`Samakan penyebut. KPK dari ${b} dan ${d} adalah ${T}.`);
-      langkah.push(`${P(a, b)} → atas dan bawah dikali ${k1} → ${P(a * k1, T)}`);
-      langkah.push(`${P(c, d)} → atas dan bawah dikali ${k2} → ${P(c * k2, T)}`);
       n = f(a * k1, c * k2);
       den = T;
-      langkah.push(`${P(a * k1, T)} ${s} ${P(c * k2, T)} = ${P(n, T)}. Penyebut tetap ${T}, tidak ikut dihitung.`);
+      cara.push({
+        judul: 'Samakan penyebut (KPK)',
+        langkah: [
+          `Samakan penyebut. KPK dari ${b} dan ${d} adalah ${T}.`,
+          `${P(a, b)} → atas dan bawah dikali ${k1} → ${P(a * k1, T)}`,
+          `${P(c, d)} → atas dan bawah dikali ${k2} → ${P(c * k2, T)}`,
+          `${P(a * k1, T)} ${s} ${P(c * k2, T)} = ${P(n, T)}. Penyebut tetap ${T}, tidak ikut ${kata}.`,
+          ...akhiri(n, T),
+        ],
+      });
+      const xs = f(a * d, c * b), bd = b * d;
+      cara.push({
+        judul: 'Kali silang',
+        langkah: [
+          `Penyebut baru = ${b} × ${d} = ${bd} (tidak perlu mencari KPK).`,
+          `Pembilang: (${a} × ${d}) ${s} (${c} × ${b}) = ${a * d} ${s} ${c * b} = ${xs}.`,
+          `Hasilnya ${P(xs, bd)}.`,
+          ...akhiri(xs, bd),
+        ],
+      });
     }
   } else if (o === '*') {
     n = a * c;
     den = b * d;
-    langkah.push('Perkalian tidak perlu menyamakan penyebut.');
-    langkah.push(`Atas × atas: ${a} × ${c} = ${n}. Bawah × bawah: ${b} × ${d} = ${den}.`);
+    cara.push({ judul: 'Kali langsung', langkah: ['Perkalian tidak perlu menyamakan penyebut.', `Atas × atas: ${a} × ${c} = ${n}. Bawah × bawah: ${b} × ${d} = ${den}.`, `Hasilnya ${P(n, den)}.`, ...akhiri(n, den)] });
     const g1 = fpb(a, d), g2 = fpb(c, b);
-    if (a && c && (g1 > 1 || g2 > 1)) langkah.push(`Cara cepat: coret dulu angka atas dan bawah yang bisa dibagi angka yang sama, supaya angkanya kecil.`);
+    if (a && c && (g1 > 1 || g2 > 1)) {
+      const a2 = a / g1, d2 = d / g1, c2 = c / g2, b2 = b / g2;
+      const l: string[] = ['Sebelum mengali, coret angka atas dan bawah (silang) yang bisa dibagi angka yang sama.'];
+      if (g1 > 1) l.push(`${a} (atas kiri) dan ${d} (bawah kanan) sama-sama dibagi ${g1}: jadi ${a2} dan ${d2}.`);
+      if (g2 > 1) l.push(`${c} (atas kanan) dan ${b} (bawah kiri) sama-sama dibagi ${g2}: jadi ${c2} dan ${b2}.`);
+      l.push(`Sekarang kalikan angka yang kecil: ${P(a2, b2)} × ${P(c2, d2)} = ${P(a2 * c2, b2 * d2)}.`, ...akhiri(a2 * c2, b2 * d2));
+      cara.push({ judul: 'Coret dulu, baru kali', langkah: l });
+    }
+    cara.push({
+      judul: 'Arti "dari"',
+      langkah: [
+        `${P(a, b)} × ${P(c, d)} artinya ${P(a, b)} dari ${P(c, d)}.`,
+        `Bagi ${P(c, d)} menjadi ${b} bagian sama besar: tiap bagian ${P(c, d * b)}.`,
+        `Ambil ${a} bagian: ${a} × ${P(c, d * b)} = ${P(a * c, d * b)}.`,
+        ...akhiri(a * c, d * b),
+      ],
+    });
   } else {
-    langkah.push(`Balik pecahan kedua: ${P(c, d)} menjadi ${P(d, c)}. Tanda ÷ menjadi ×.`);
     n = a * d;
     den = b * c;
-    langkah.push(`${P(a, b)} × ${P(d, c)}: atas × atas = ${n}, bawah × bawah = ${den}. Hasilnya ${P(n, den)}.`);
+    cara.push({
+      judul: 'Kali kebalikan',
+      langkah: [`Balik pecahan kedua: ${P(c, d)} menjadi ${P(d, c)}. Tanda ÷ menjadi ×.`, `${P(a, b)} × ${P(d, c)}: atas × atas = ${n}, bawah × bawah = ${den}. Hasilnya ${P(n, den)}.`, ...akhiri(n, den)],
+    });
+    const T = kpk(b, d), p1 = (a * T) / b, p2 = (c * T) / d;
+    cara.push({
+      judul: 'Samakan penyebut, lalu bagi',
+      langkah: [
+        `Samakan penyebut dengan KPK(${b}, ${d}) = ${T}: ${P(a, b)} = ${P(p1, T)} dan ${P(c, d)} = ${P(p2, T)}.`,
+        `Kalau ukuran potongannya sama, membagi pecahan cukup membagi banyak potongnya: ${p1} potong ÷ ${p2} potong.`,
+        `${p1} ÷ ${p2} = ${P(p1, p2)}.`,
+        ...akhiri(p1, p2),
+      ],
+    });
   }
-  let N = 0, D = 1;
-  if (n === 0) langkah.push('Pembilangnya 0, jadi hasilnya 0.');
-  else {
-    const g = fpb(n, den);
-    N = n / g;
-    D = den / g;
-    langkah.push(g > 1 ? `Sederhanakan dengan FPB(${n}, ${den}) = ${g}: ${P(n, den)} = ${V(N, D)}.` : `${P(n, den)} sudah paling sederhana.`);
-    if (N > D && D > 1) langkah.push(`Sebagai pecahan campuran: ${V(N, D)} = ${campuran(N, D)}.`);
-  }
-  return { langkah, n, d: den, N, D };
+  const g = n === 0 ? 1 : fpb(n, den);
+  return { cara, n, d: den, N: n === 0 ? 0 : n / g, D: n === 0 ? 1 : den / g };
 }
 
 /* ------------------------------------------------------------ pembuat soal */
@@ -117,7 +166,13 @@ export function soalUbah(a: number, b: number, k: number): Soal {
       return null;
     },
     penjelasan: '',
-    langkah: [`${T} ÷ ${b} = ${k}. Jadi penyebut dikali ${k}.`, `Pembilang juga dikali ${k}: ${a} × ${k} = ${a * k}.`, `${P(a, b)} = ${P(a * k, T)}`],
+    cara: [
+      { judul: 'Cari pengalinya', langkah: [`${T} ÷ ${b} = ${k}. Jadi penyebut dikali ${k}.`, `Pembilang juga dikali ${k}: ${a} × ${k} = ${a * k}.`, `${P(a, b)} = ${P(a * k, T)}`] },
+      {
+        judul: 'Bayangkan potongan',
+        langkah: [`${P(a, b)} artinya ${a} potong dari kue yang dipotong ${b}.`, `Supaya jadi ${T} potong, setiap potong dibelah lagi menjadi ${k}.`, `${a} potong × ${k} = ${a * k} potong kecil, jadi ${P(a * k, T)}.`],
+      },
+    ],
   };
 }
 
@@ -147,19 +202,14 @@ export function soalOp(a: number, b: number, o: Op, c: number, d: number): Soal 
       return null;
     },
     penjelasan: '',
-    langkah: h.langkah,
+    cara: h.cara,
   };
 }
 
 export function soalCampuranKeBiasa(w: number, r: number, d: number): Soal {
   const n = w * d + r;
   const g = fpb(n, d);
-  const langkah = [
-    `Angka utuh × penyebut: ${w} × ${d} = ${w * d}. (${w} utuh = ${w * d} potong)`,
-    `Tambah pembilang: ${w * d} + ${r} = ${n}.`,
-    `Penyebutnya tetap ${d}: ${C(w, r, d)} = ${P(n, d)}`,
-  ];
-  if (g > 1) langkah.push(`Bisa disederhanakan (bagi ${g}): ${P(n, d)} = ${V(n / g, d / g)}`);
+  const sederhana = g > 1 ? [`Bisa disederhanakan (bagi ${g}): ${P(n, d)} = ${V(n / g, d / g)}`] : [];
   return {
     tanya: `Ubah ${C(w, r, d)} menjadi pecahan biasa.`,
     jawab: P(n, d),
@@ -176,18 +226,23 @@ export function soalCampuranKeBiasa(w: number, r: number, d: number): Soal {
       return null;
     },
     penjelasan: '',
-    langkah,
+    cara: [
+      {
+        judul: 'Utuh × penyebut + pembilang',
+        langkah: [`Angka utuh × penyebut: ${w} × ${d} = ${w * d}.`, `Tambah pembilang: ${w * d} + ${r} = ${n}.`, `Penyebutnya tetap ${d}: ${C(w, r, d)} = ${P(n, d)}`, ...sederhana],
+      },
+      {
+        judul: 'Pecah jadi utuh + pecahan',
+        langkah: [`${C(w, r, d)} = ${w} + ${P(r, d)}.`, `Tulis ${w} utuh sebagai pecahan berpenyebut ${d}: ${w} = ${P(w * d, d)} (setiap utuh = ${d} potong).`, `${P(w * d, d)} + ${P(r, d)} = ${P(n, d)}.`, ...sederhana],
+      },
+    ],
   };
 }
 
 export function soalBiasaKeCampuran(n: number, d: number): Soal {
   const w = Math.floor(n / d), r = n % d, g = fpb(r, d);
-  const langkah = [
-    `Bagi pembilang dengan penyebut: ${n} ÷ ${d} = ${w} sisa ${r}. (${d} × ${w} = ${d * w}, lalu ${n} − ${d * w} = ${r})`,
-    `Hasil bagi (${w}) jadi angka utuh, sisa (${r}) jadi pembilang, penyebut tetap ${d}: ${C(w, r, d)}`,
-  ];
-  if (g > 1) langkah.push(`Bagian pecahannya bisa disederhanakan: ${C(w, r, d)} = ${C(w, r / g, d / g)}`);
-  langkah.push(`Cek: (${w} × ${d}) + ${r} = ${n} ✓`);
+  const sederhana = g > 1 ? [`Bagian pecahannya bisa disederhanakan: ${C(w, r, d)} = ${C(w, r / g, d / g)}`] : [];
+  const potong = Array.from({ length: w }, () => P(d, d));
   return {
     tanya: `Ubah ${P(n, d)} menjadi pecahan campuran.`,
     jawab: C(w, r, d),
@@ -205,7 +260,26 @@ export function soalBiasaKeCampuran(n: number, d: number): Soal {
       return null;
     },
     penjelasan: '',
-    langkah,
+    cara: [
+      {
+        judul: 'Bagi bersisa',
+        langkah: [
+          `Bagi pembilang dengan penyebut: ${n} ÷ ${d} = ${w} sisa ${r}. (${d} × ${w} = ${d * w}, lalu ${n} − ${d * w} = ${r})`,
+          `Hasil bagi (${w}) jadi angka utuh, sisa (${r}) jadi pembilang, penyebut tetap ${d}: ${C(w, r, d)}`,
+          ...sederhana,
+          `Cek: (${w} × ${d}) + ${r} = ${n} ✓`,
+        ],
+      },
+      {
+        judul: 'Kumpulkan yang utuh',
+        langkah: [
+          `Setiap ${d} potong = 1 utuh, yaitu ${P(d, d)}.`,
+          `Pisahkan sebanyak mungkin ${P(d, d)} dari ${P(n, d)}: ${P(n, d)} = ${potong.join(' + ')} + ${P(r, d)}.`,
+          `Ada ${w} utuh dan sisa ${P(r, d)}, jadi ${C(w, r, d)}.`,
+          ...sederhana,
+        ],
+      },
+    ],
   };
 }
 
@@ -218,6 +292,28 @@ export function soalHitungCampuran(w1: number, r1: number, d1: number, o: Op, w2
   if (w2) awal.push(ubah(w2, r2, d2, n2));
   const h = hitung(n1, d1, o, n2, d2);
   const { N, D } = h;
+  const cara: Cara[] = h.cara.slice(0, o === '+' || o === '-' ? 1 : 2).map((c) => ({ judul: c.judul, langkah: [...awal, ...c.langkah] }));
+  if (o === '+' || o === '-') {
+    // Utuh dan pecahan dihitung terpisah (boleh untuk + dan −).
+    const T = kpk(d1, d2), p1 = (r1 * T) / d1, p2 = (r2 * T) / d2;
+    const l = [`Untuk ${o === '+' ? 'penjumlahan' : 'pengurangan'}, angka utuh dan pecahannya boleh dihitung terpisah.`, `Samakan penyebut pecahannya (KPK ${T}): ${P(r1, d1)} = ${P(p1, T)}, ${P(r2, d2)} = ${P(p2, T)}.`];
+    let w = o === '+' ? w1 + w2 : w1 - w2, p = o === '+' ? p1 + p2 : p1 - p2;
+    if (o === '-' && p < 0) {
+      l.push(`${p1} potong kurang dari ${p2} potong, jadi pinjam 1 utuh dari ${w1}: ${C(w1, p1, T)} = ${C(w1 - 1, p1 + T, T)}.`);
+      w -= 1;
+      p += T;
+    }
+    l.push(`Utuh: ${o === '+' ? `${w1} + ${w2}` : `${w1} − ${w2}${p1 < p2 ? ' − 1' : ''}`} = ${w}. Pecahan: ${P(p, T)}.`);
+    if (p >= T) {
+      l.push(`${P(p, T)} lebih dari 1: ${P(p, T)} = 1 + ${P(p - T, T)}, jadi utuhnya bertambah 1.`);
+      w += 1;
+      p -= T;
+    }
+    l.push(`Gabungkan: ${p ? (w ? C(w, p, T) : P(p, T)) : `${w}`}.`);
+    if (p && fpb(p, T) > 1) l.push(`Sederhanakan pecahannya: ${w ? C(w, p / fpb(p, T), T / fpb(p, T)) : P(p / fpb(p, T), T / fpb(p, T))}.`);
+    cara.push({ judul: 'Utuh dan pecahan terpisah', langkah: l });
+    cara.push({ judul: h.cara[1].judul, langkah: [...awal, ...h.cara[1].langkah] });
+  }
   return {
     tanya: `${tulis(w1, r1, d1)} ${SIMBOL[o]} ${tulis(w2, r2, d2)} = ?`,
     jawab: D === 1 ? `${N}` : N > D ? `${campuran(N, D)} (atau ${P(N, D)})` : P(N, D),
@@ -235,16 +331,28 @@ export function soalHitungCampuran(w1: number, r1: number, d1: number, o: Op, w2
       return null;
     },
     penjelasan: '',
-    langkah: [...awal, ...h.langkah],
+    cara: cara.slice(0, 3),
   };
 }
 
+const PERSEN: Record<number, number> = { 2: 50, 4: 25, 5: 20, 10: 10 };
+
 export function soalDari(a: number, b: number, N: number): Soal {
   const kanan = (a * N) / b, satu = N / b;
-  const langkah =
+  const cara: Cara[] =
     N % b === 0
-      ? [`Bagi ${N} dengan penyebut: ${N} ÷ ${b} = ${satu}. (satu bagian isinya ${satu})`, `Kali dengan pembilang: ${satu} × ${a} = ${kanan}. (ambil ${a} bagian)`, `Cara lain: ${P(a, b)} × ${N} = ${a * N}/${b} = ${kanan}`]
-      : [`${N} tidak habis dibagi ${b}, jadi kalikan dulu: ${a} × ${N} = ${a * N}.`, `Lalu bagi dengan penyebut: ${a * N}/${b}.`];
+      ? [
+          { judul: 'Bagi dulu, baru kali', langkah: [`Bagi ${N} dengan penyebut: ${N} ÷ ${b} = ${satu}. (satu bagian isinya ${satu})`, `Kali dengan pembilang: ${satu} × ${a} = ${kanan}. (ambil ${a} bagian)`] },
+          { judul: 'Kali dulu, baru bagi', langkah: [`"Dari" artinya ×: ${P(a, b)} × ${N} = ${a} × ${N} ÷ ${b}.`, `${a} × ${N} = ${a * N}.`, `${a * N} ÷ ${b} = ${kanan}.`] },
+        ]
+      : [
+          { judul: 'Kali dulu, baru bagi', langkah: [`${N} tidak habis dibagi ${b}, jadi kalikan dulu: ${a} × ${N} = ${a * N}.`, `Lalu bagi dengan penyebut: ${a * N} ÷ ${b} = ${kanan}.`] },
+          { judul: 'Bagi dulu sebagai pecahan', langkah: [`Satu bagian: ${N} ÷ ${b} = ${P(N, b)}.`, `Ambil ${a} bagian: ${a} × ${P(N, b)} = ${P(a * N, b)} = ${kanan}.`] },
+        ];
+  if (PERSEN[b]) {
+    const p = PERSEN[b] * a;
+    cara.push({ judul: 'Lewat persen', langkah: [`${P(a, b)} = ${p}%, artinya ${p} dari setiap 100.`, `${p}% dari ${N} = ${p} × ${N} ÷ 100.`, `${p} × ${N} = ${p * N}, lalu ÷ 100 = ${kanan}.`] });
+  }
   return {
     tanya: `${P(a, b)} dari ${N} = ?`,
     jawab: String(kanan),
@@ -258,14 +366,16 @@ export function soalDari(a: number, b: number, N: number): Soal {
       return null;
     },
     penjelasan: 'Kata "dari" artinya ×.',
-    langkah,
+    cara,
   };
 }
+
+const koma = (x: number) => x.toFixed(3).replace('.', ',');
 
 export function soalBanding(a1: number, b1: number, a2: number, b2: number): Soal {
   const X = a1 * b2, Y = a2 * b1;
   const tanda = X > Y ? '>' : X < Y ? '<' : '=';
-  const L = kpk(b1, b2);
+  const L = kpk(b1, b2), q1 = (a1 * L) / b1, q2 = (a2 * L) / b2;
   return {
     tanya: `${P(a1, b1)}  ?  ${P(a2, b2)}   Pilih tanda yang benar.`,
     jawab: `${P(a1, b1)} ${tanda} ${P(a2, b2)}`,
@@ -279,11 +389,19 @@ export function soalBanding(a1: number, b1: number, a2: number, b2: number): Soa
       return null;
     },
     penjelasan: '',
-    langkah: [
-      `Pembilang kiri × penyebut kanan: ${a1} × ${b2} = ${X}.`,
-      `Pembilang kanan × penyebut kiri: ${a2} × ${b1} = ${Y}.`,
-      `${X} ${tanda} ${Y}, jadi ${P(a1, b1)} ${tanda} ${P(a2, b2)}.`,
-      `Cek dengan menyamakan penyebut (KPK ${L}): ${P((a1 * L) / b1, L)} dan ${P((a2 * L) / b2, L)}.`,
+    cara: [
+      {
+        judul: 'Kali silang',
+        langkah: [`Pembilang kiri × penyebut kanan: ${a1} × ${b2} = ${X}.`, `Pembilang kanan × penyebut kiri: ${a2} × ${b1} = ${Y}.`, `${X} ${tanda} ${Y}, jadi ${P(a1, b1)} ${tanda} ${P(a2, b2)}.`],
+      },
+      {
+        judul: 'Samakan penyebut (KPK)',
+        langkah: [`KPK dari ${b1} dan ${b2} adalah ${L}.`, `${P(a1, b1)} = ${P(q1, L)} dan ${P(a2, b2)} = ${P(q2, L)}.`, `Penyebut sudah sama, bandingkan pembilangnya: ${q1} ${tanda} ${q2}.`],
+      },
+      {
+        judul: 'Ubah ke desimal',
+        langkah: [`${P(a1, b1)} = ${a1} ÷ ${b1} ≈ ${koma(a1 / b1)}.`, `${P(a2, b2)} = ${a2} ÷ ${b2} ≈ ${koma(a2 / b2)}.`, `${koma(a1 / b1)} ${tanda} ${koma(a2 / b2)}, jadi ${P(a1, b1)} ${tanda} ${P(a2, b2)}.`],
+      },
     ],
   };
 }
@@ -478,6 +596,6 @@ export const MODE_PECAHAN: ModeArena[] = [
 export const ARENA_PECAHAN: BabArena = {
   id: 'pecahan',
   judul: 'Arena latihan pecahan',
-  ajakan: 'Pilih jenis soal, ambil soal acak sepuasnya, atau tulis soalmu sendiri. Setiap jawaban diberi langkah penyelesaiannya.',
+  ajakan: 'Pilih jenis soal, ambil soal acak sepuasnya, atau tulis soalmu sendiri. Setiap jawaban diberi beberapa cara penyelesaiannya.',
   mode: MODE_PECAHAN,
 };

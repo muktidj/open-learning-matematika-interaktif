@@ -102,7 +102,21 @@ Komponen React yang bisa dipakai ulang di MDX. Daftar awal ada di
 - Minimal satu **soal jebakan miskonsepsi** per unit.
 - Jenis masukan: teks/angka, **kotak pecahan** (pembilang dan penyebut, opsional
   kotak utuh untuk pecahan campuran), atau pilihan ganda.
-- Setelah menjawab, tampil **langkah penyelesaian** (bila pembangkit menyediakannya).
+- Setelah menjawab (benar **maupun** salah), tampil **beberapa cara
+  penyelesaian** sebagai tab: *Cara 1*, *Cara 2*, dan bila ada, *Cara 3*.
+  - Setiap soal wajib punya **2–3 cara** yang benar-benar berbeda jalannya
+    (mis. samakan penyebut dengan KPK vs kali silang; bagi dulu vs kali dulu;
+    kali kebalikan vs samakan penyebut). Setiap cara punya judul pendek dan
+    langkah bernomor. Cara 1 adalah cara yang diajarkan di unit.
+  - Bila hanya ada satu jalan hitung, cara lainnya boleh berupa cara melihat
+    yang berbeda (gambar/potongan, garis bilangan, desimal/persen) atau
+    **cara mengecek** jawaban (operasi kebalikan), selama tetap sampai pada
+    jawaban.
+  - **Soal cerita** juga menampilkan kotak **Pahami soalnya** (*Diketahui* dan
+    *Ditanya*) sebelum tab cara, dan langkah terakhir setiap cara menjawab
+    dengan kalimat yang diawali "Jadi, …".
+  - Tes `src/lib/soal/cara.test.ts` memeriksa aturan ini untuk semua
+    pembangkit dan semua mode Arena.
 - Pecahan di teks soal ("3/4", "2 1/4") ditampilkan bertumpuk seperti di buku.
 - **🎲 Ganti soal**: soal yang belum dijawab boleh diganti dengan soal acak lain
   dari jenis yang sama. Tombol hilang setelah menjawab agar skor tidak diakali.

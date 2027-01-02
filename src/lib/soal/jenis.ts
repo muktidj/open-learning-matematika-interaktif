@@ -1,5 +1,18 @@
 import { bacaBilangan } from '../matematika.ts';
 
+/** Satu cara menyelesaikan soal. Teks biasa; "a/b" dan "w a/b" tampil bertumpuk. */
+export interface Cara {
+  /** Judul pendek, mis. "Samakan penyebut (KPK)" atau "Kali silang". */
+  judul: string;
+  langkah: string[];
+}
+
+/** Untuk soal cerita: ringkasan sebelum menghitung. */
+export interface Pahami {
+  diketahui: string[];
+  ditanya: string;
+}
+
 /** Satu soal latihan. Dibuat oleh sebuah Pembangkit setiap kali latihan dimulai. */
 export interface Soal {
   /** Pertanyaan. Teks biasa; boleh memakai "a/b" untuk pecahan. */
@@ -27,8 +40,13 @@ export interface Soal {
   masukan?: 'teks' | 'pecahan' | 'campuran' | 'angka';
   /** Untuk masukan 'pecahan': penyebut yang sudah ditentukan (kotak penyebut terisi dan terkunci). */
   penyebutTetap?: number;
-  /** Langkah penyelesaian, ditampilkan setelah menjawab. Teks biasa; "a/b" dan "w a/b" tampil bertumpuk. */
-  langkah?: string[];
+  /**
+   * 2–3 cara penyelesaian yang berbeda jalannya, tampil sebagai tab setelah menjawab.
+   * Cara 1 = cara yang diajarkan di unit. Lihat SPEC F6.
+   */
+  cara: Cara[];
+  /** Wajib untuk soal cerita: Diketahui/Ditanya. Langkah terakhir tiap cara diawali "Jadi, …". */
+  pahami?: Pahami;
 }
 
 /** Fungsi pembuat soal. `acak` menghasilkan bilangan di [0,1). */
