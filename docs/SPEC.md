@@ -51,10 +51,23 @@ Status: **MVP** = wajib di rilis pertama, **Nanti** = setelah MVP.
 - Kotak **"Sebelum mulai"**: daftar prasyarat beserta statusnya (sudah/belum).
 - Isi: penjelasan singkat → visual interaktif → contoh sehari-hari →
   miskonsepsi umum → latihan.
-- Kotak **"Kenapa ini penting?"**: rantai penerapan ke depan
+- Kotak **"🎯 Kenapa perlu menguasai ini?"** di atas, dari frontmatter
+  `kegunaan` (2–4 butir: kegunaan sehari-hari dan di matematika berikutnya).
+- Bagian **"Membuka jalan ke"**: rantai penerapan ke depan
   (contoh: pecahan → perbandingan → kemiringan garis → turunan).
 - Tombol **"Saya sudah paham"** yang menandai unit selesai.
 - Navigasi "Siap dipelajari berikutnya".
+- **Sidebar** (layar ≥ 1180px, lengket saat menggulir; di layar kecil
+  disembunyikan karena isinya sudah ada di badan halaman):
+  - 📍 *Di halaman ini*: daftar isi, bagian yang sedang dibaca disorot.
+  - ⭐ *Rekomendasi berikutnya* (maks. 4), dari `rekomendasi()` di
+    `src/lib/graf.ts` dan progres: lanjutan langsung dulu (yang siap lebih
+    dulu; yang belum siap menyebut prasyarat yang kurang), lalu unit siap yang
+    menjadi dasar (leluhur) unit ini, lalu unit siap di bab yang sama, lalu
+    unit siap lain dengan fase terendah.
+  - ↩️ *Sebelum ini*: prasyarat dengan tanda ✓ bila sudah paham.
+  - 📚 *Bab ini*: urutan unit di bab, posisi sekarang, dan jumlah yang sudah paham.
+  - Tautan ke Arena latihan bila bab itu punya arena.
 
 ### F2. Peta lengkap (MVP)
 
@@ -191,6 +204,9 @@ prasyarat: [pecahan-senilai, kpk]
 mendukung: []
 penerapan: [penjumlahan-pecahan]
 status: draf                   # draf | ditinjau | terbit | segera (stub, tampil terkunci)
+kegunaan:                      # 2–4 butir, wajib kecuali status segera
+  - Menyamakan penyebut saat menjumlah pecahan
+  - Menentukan kapan dua jadwal bus bertemu lagi
 ```
 
 Aturan graf (dicek oleh `npm run cek-graf` dan di CI; build gagal bila dilanggar):
