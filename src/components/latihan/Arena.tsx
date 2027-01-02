@@ -65,7 +65,7 @@ export default function Arena({ bab }: { bab: string }) {
 
   const rk = rekor[kunciRekor];
   return (
-    <div className="ar">
+    <div className="ar" style={{ ['--warna-arena' as string]: arena.warna }}>
       <style>{CSS}</style>
       <div className="ar-mode" role="group" aria-label="Jenis soal">
         {arena.mode.map((m) => (
@@ -79,6 +79,13 @@ export default function Arena({ bab }: { bab: string }) {
       <div className="ar-jelas">
         {mode.penjelasan.map((p, i) => <TeksMat key={i} as="p" teks={p} />)}
       </div>
+
+      {mode.trik && mode.trik.length > 0 && (
+        <details className="ar-trik">
+          <summary>💡 Tips &amp; trik ({mode.trik.length})</summary>
+          <ul>{mode.trik.map((t, i) => <TeksMat key={i} as="li" teks={t} />)}</ul>
+        </details>
+      )}
 
       {mode.isian && (
         <div className="ar-sumber" role="group" aria-label="Asal soal">
@@ -145,7 +152,11 @@ function Bagian({ b, nilai, ubah }: { b: BagianIsian; nilai: Record<string, stri
 const CSS = `
 .ar-mode,.ar-sumber{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .ar-api{font-size:13px}
-.ar-jelas{margin:0 0 20px;padding:12px 0 12px 16px;border-left:5px solid var(--bab-pecahan)}
+.ar-jelas{margin:0 0 20px;padding:12px 0 12px 16px;border-left:5px solid var(--warna-arena)}
+.ar-trik{margin:-8px 0 20px;padding:10px 14px;border:2px dashed var(--warna-arena);border-radius:var(--r)}
+.ar-trik summary{cursor:pointer;font-weight:700}
+.ar-trik ul{margin:8px 0 0;padding-left:20px}
+.ar-trik li{margin:0 0 6px}
 .ar-jelas p{margin:0 0 6px}
 .ar-isian{margin:0 0 16px;padding:16px 0;border-top:2px dashed var(--tinta);border-bottom:2px dashed var(--tinta)}
 .ar-isian-baris{display:flex;flex-wrap:wrap;gap:14px;align-items:center}

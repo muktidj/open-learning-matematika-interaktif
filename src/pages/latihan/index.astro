@@ -1,33 +1,39 @@
 ---
 import Dasar from '~/layouts/Dasar.astro';
 import { ARENA } from '~/lib/arena/index.ts';
-import { DAFTAR_BAB } from '~/lib/bab.ts';
-const tersedia = Object.values(ARENA);
-const segera = DAFTAR_BAB.filter((b) => b.id !== 'lanjut' && !ARENA[b.id]);
+const semua = Object.values(ARENA).filter((a) => a.mode.length > 0);
+const tantangan = semua.find((a) => a.id === 'tantangan');
+const perBab = semua.filter((a) => a.id !== 'tantangan');
 ---
 <Dasar judul="Arena latihan">
   <h1>Arena latihan</h1>
-  <p class="pudar">Latihan sepuasnya: soal acak tanpa batas, atau tulis soalmu sendiri. Kejar runtunan 🔥 terpanjang!</p>
+  <p class="pudar">Latihan sepuasnya: soal acak tanpa batas, atau tulis soalmu sendiri. Setiap soal dibahas dengan beberapa cara. Kejar runtunan 🔥 terpanjang!</p>
+  {tantangan && (
+    <a class="kartu selotip sorot" href={`/latihan/${tantangan.id}/`} style={`--warna:${tantangan.warna}`}>
+      <p class="pudar label">⚡ Campuran semua bab</p>
+      <h2>{tantangan.judul}</h2>
+      <p>{tantangan.ajakan}</p>
+      <p class="pudar">{tantangan.mode.length} jenis soal: {tantangan.mode.map((m) => m.nama).join(', ')}</p>
+    </a>
+  )}
+  <h2 class="sub">Per bab</h2>
   <div class="daftar">
-    {tersedia.map((a) => (
-      <a class="kartu selotip" href={`/latihan/${a.id}/`} style={`--warna:var(--bab-${a.id})`}>
+    {perBab.map((a) => (
+      <a class="kartu selotip" href={`/latihan/${a.id}/`} style={`--warna:${a.warna}`}>
         <h2>{a.judul}</h2>
         <p>{a.ajakan}</p>
         <p class="pudar">{a.mode.length} jenis soal: {a.mode.map((m) => m.nama).join(', ')}</p>
       </a>
     ))}
-    {segera.map((b) => (
-      <div class="kartu segera" style={`--warna:var(--bab-${b.id})`}>
-        <h2>{b.nama}</h2>
-        <p class="pudar">Arena untuk bab ini segera hadir. Sementara itu, setiap unit sudah punya latihan sendiri.</p>
-      </div>
-    ))}
   </div>
 </Dasar>
 <style>
-  .daftar { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 28px; margin-top: 32px; }
-  .daftar a { text-decoration: none; border-left: 12px solid var(--warna); }
-  .daftar a:hover { transform: rotate(-.5deg); color: var(--tinta); }
+  .daftar { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 28px; margin-top: 20px; }
+  a.kartu { display: block; text-decoration: none; border-left: 12px solid var(--warna); }
+  a.kartu:hover { transform: rotate(-.5deg); color: var(--tinta); }
   .daftar h2 { margin-top: 8px; font-size: 28px; }
-  .segera { opacity: .65; border-style: dashed; box-shadow: none; border-left: 12px solid var(--warna); }
+  .sorot { margin-top: 32px; }
+  .sorot h2 { margin-top: 4px; font-size: 34px; }
+  .label { margin: 0; font-weight: 700; }
+  .sub { margin-top: 40px; }
 </style>

@@ -1,0 +1,25 @@
+---
+import Dasar from '~/layouts/Dasar.astro';
+import Arena from '~/components/latihan/Arena.tsx';
+import TombolSaran from '~/components/unit/TombolSaran.astro';
+import { ARENA } from '~/lib/arena/index.ts';
+import { INFO_BAB } from '~/lib/bab.ts';
+
+export function getStaticPaths() {
+  return Object.values(ARENA)
+    .filter((a) => a.mode.length > 0)
+    .map((a) => ({ params: { id: a.id } }));
+}
+
+const a = ARENA[Astro.params.id!];
+const bab = INFO_BAB[a.id as keyof typeof INFO_BAB];
+---
+<Dasar judul={a.judul} deskripsi={a.ajakan}>
+  <div class="margin-merah" style={`--warna:${a.warna}`}>
+    <a class="chip" href={bab ? `/#bab-${a.id}` : '/latihan/'} style={`--warna:${a.warna}`}>{bab ? bab.nama : '⚡ Lintas bab'}</a>
+    <h1>{a.judul}</h1>
+    <p class="pudar">{a.ajakan} Rekor runtunan benarmu tersimpan di browser ini.</p>
+    <Arena client:load bab={a.id} />
+    <TombolSaran halaman={`/latihan/${a.id}/`} judul={a.judul} />
+  </div>
+</Dasar>

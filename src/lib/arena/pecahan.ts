@@ -410,11 +410,12 @@ export function soalBanding(a1: number, b1: number, a2: number, b2: number): Soa
 
 const PENYEBUT = [2, 3, 4, 5, 6, 8, 10] as const;
 
-function modeOp(id: string, nama: string, o: Op, penjelasan: string[]): ModeArena {
+function modeOp(id: string, nama: string, o: Op, penjelasan: string[], trik: string[]): ModeArena {
   return {
     id,
     nama,
     penjelasan,
+    trik,
     acak: (r) => {
       let a1: number, b1: number, a2: number, b2: number;
       do {
@@ -449,6 +450,11 @@ export const MODE_PECAHAN: ModeArena[] = [
       'Ubah penyebut artinya menulis pecahan yang nilainya sama, tapi potongannya dibuat lebih kecil. Contoh 1/2 = 2/4: pizza yang dipotong 2, tiap potongnya dibelah dua lagi.',
       'Kalau penyebut dikali 2, pembilang juga dikali 2. Ini langkah pertama sebelum menambah atau mengurangi pecahan yang penyebutnya berbeda.',
     ],
+    trik: [
+      "Cari dulu 'kali berapa': penyebut baru ÷ penyebut lama. Contoh 3/4 → …/20: 20 ÷ 4 = 5, jadi pembilangnya 3 × 5 = 15.",
+      'Pembilang dan penyebut selalu dikali angka yang SAMA, jadi nilainya tidak berubah.',
+      'Untuk menyederhanakan, lakukan kebalikannya: bagi pembilang dan penyebut dengan FPB-nya.',
+    ],
     acak: (r) => {
       const b = pilihAcak(r, PENYEBUT);
       return soalUbah(acakBulat(r, 1, b - 1), b, acakBulat(r, 2, 5));
@@ -465,14 +471,18 @@ export const MODE_PECAHAN: ModeArena[] = [
       },
     },
   },
-  modeOp('tambah', 'Tambah', '+', ['Samakan penyebut dulu, lalu jumlahkan pembilangnya. Penyebut tidak ikut dijumlahkan.']),
-  modeOp('kurang', 'Kurang', '-', ['Samakan penyebut dulu, lalu kurangkan pembilangnya. Penyebut tidak ikut dikurangkan.']),
-  modeOp('kali', 'Kali', '*', ['Atas × atas, bawah × bawah. Tidak perlu menyamakan penyebut.', 'Supaya angkanya kecil, coret dulu angka atas dan bawah yang bisa dibagi angka yang sama.']),
-  modeOp('bagi', 'Bagi', '/', ['Balik pecahan kedua, ganti ÷ jadi ×, lalu kalikan. Pecahan pertama tidak dibalik.', '1/2 ÷ 1/4 artinya "ada berapa potong seperempat di dalam setengah?" Jawabannya 2.']),
+  modeOp('tambah', 'Tambah', '+', ['Samakan penyebut dulu, lalu jumlahkan pembilangnya. Penyebut tidak ikut dijumlahkan.'], ['Pembilang 1: 1/a + 1/b = (a + b)/(a × b). Contoh 1/3 + 1/4 = 7/12.', 'Kalau satu penyebut kelipatan yang lain (1/4 + 3/8), cukup ubah yang kecil: 2/8 + 3/8 = 5/8.', 'Kali silang cepat: a/b + c/d = (a × d + c × b)/(b × d), lalu sederhanakan.']),
+  modeOp('kurang', 'Kurang', '-', ['Samakan penyebut dulu, lalu kurangkan pembilangnya. Penyebut tidak ikut dikurangkan.'], ['Pembilang 1: 1/a − 1/b = (b − a)/(a × b). Contoh 1/3 − 1/5 = 2/15.', 'Kali silang cepat: a/b − c/d = (a × d − c × b)/(b × d).', '1 − a/b = (b − a)/b. Contoh 1 − 3/8 = 5/8.']),
+  modeOp('kali', 'Kali', '*', ['Atas × atas, bawah × bawah. Tidak perlu menyamakan penyebut.', 'Supaya angkanya kecil, coret dulu angka atas dan bawah yang bisa dibagi angka yang sama.'], ['Coret silang: di 4/9 × 3/8, coret 4 dengan 8 dan 3 dengan 9 → 1/3 × 1/2 = 1/6.', 'Kali dengan bilangan bulat: n × a/b = (n × a)/b; coret n dengan b bila bisa.', 'Hasil kali dua pecahan kurang dari 1 selalu lebih kecil dari keduanya.']),
+  modeOp('bagi', 'Bagi', '/', ['Balik pecahan kedua, ganti ÷ jadi ×, lalu kalikan. Pecahan pertama tidak dibalik.', '1/2 ÷ 1/4 artinya "ada berapa potong seperempat di dalam setengah?" Jawabannya 2.'], ['Penyebut sama? Cukup bagi pembilangnya: 6/7 ÷ 2/7 = 6 ÷ 2 = 3.', 'Dibagi pecahan kurang dari 1 membuat hasilnya lebih BESAR: 3 ÷ 1/2 = 6.', 'Bagi dengan 1/n sama dengan kali n.']),
   {
     id: 'c2b',
     nama: 'Campuran → biasa',
     penjelasan: ['Pecahan campuran = angka utuh + pecahan. Untuk mengubahnya: utuh × penyebut, lalu tambah pembilang. Penyebutnya tetap.', 'Contoh: 2 1/4 → (2 × 4) + 1 = 9 → 9/4. Artinya 2 pizza utuh (8 potong) ditambah 1 potong.'],
+    trik: [
+      'Rumus cepat: (utuh × penyebut) + pembilang, penyebut tetap. Contoh 3 2/5 → 15 + 2 = 17 → 17/5.',
+      'Cek balik: 17 ÷ 5 = 3 sisa 2, berarti kembali ke 3 2/5.',
+    ],
     acak: (r) => {
       const d = acakBulat(r, 2, 9);
       return soalCampuranKeBiasa(acakBulat(r, 1, 5), acakBulat(r, 1, d - 1), d);
@@ -494,6 +504,10 @@ export const MODE_PECAHAN: ModeArena[] = [
     id: 'b2c',
     nama: 'Biasa → campuran',
     penjelasan: ['Bagi pembilang dengan penyebut. Hasil baginya jadi angka utuh, sisanya jadi pembilang, penyebutnya tetap.', 'Contoh: 11/3 → 11 ÷ 3 = 3 sisa 2 → 3 2/3. Cek: (3 × 3) + 2 = 11.'],
+    trik: [
+      'Cari kelipatan penyebut terbesar yang tidak melebihi pembilang: 23/4 → 20 adalah 5 × 4, sisanya 3 → 5 3/4.',
+      'Kalau sisanya 0, hasilnya bilangan bulat: 12/4 = 3.',
+    ],
     acak: (r) => {
       const d = acakBulat(r, 2, 9);
       return soalBiasaKeCampuran(acakBulat(r, 1, 5) * d + acakBulat(r, 1, d - 1), d);
@@ -515,6 +529,11 @@ export const MODE_PECAHAN: ModeArena[] = [
     id: 'opc',
     nama: 'Hitung campuran',
     penjelasan: ['Ubah dulu setiap pecahan campuran jadi pecahan biasa, baru hitung seperti biasa.', 'Jangan menghitung angka utuh dan pecahannya terpisah, terutama untuk kali dan bagi.'],
+    trik: [
+      'Tambah/kurang: boleh hitung utuh dengan utuh dan pecahan dengan pecahan, lalu rapikan. Kali/bagi: WAJIB ubah ke pecahan biasa dulu.',
+      'Sebelum mengali, coret faktor yang sama di atas dan bawah supaya angkanya kecil.',
+      'Bagi pecahan = kali dengan kebalikannya: 3/4 ÷ 1/2 = 3/4 × 2/1.',
+    ],
     acak: (r) => {
       let d1 = acakBulat(r, 2, 6), d2 = acakBulat(r, 2, 6), w1 = acakBulat(r, 1, 3), w2 = acakBulat(r, 1, 3);
       let r1 = acakBulat(r, 1, d1 - 1), r2 = acakBulat(r, 1, d2 - 1);
@@ -544,6 +563,11 @@ export const MODE_PECAHAN: ModeArena[] = [
     id: 'dari',
     nama: 'Pecahan dari angka',
     penjelasan: ['Bagi angkanya dengan penyebut, lalu kali dengan pembilang. Kata "dari" artinya ×.', 'Contoh: 1/3 dari 27 → 27 ÷ 3 = 9 → 9 × 1 = 9. Contoh lain: 3/4 dari 480 → 480 ÷ 4 = 120 → 120 × 3 = 360.'],
+    trik: [
+      'Bagi dulu baru kali, angkanya tetap kecil: 3/8 dari 64 → 64 ÷ 8 = 8 → 8 × 3 = 24.',
+      'Hafalkan: 1/2 = 50%, 1/4 = 25%, 1/5 = 20%, 1/8 = 12,5%. Jadi 12,5% dari 80 sama dengan 80 ÷ 8 = 10.',
+      '3/4 dari N = N − 1/4 dari N. Contoh 3/4 dari 48 = 48 − 12 = 36.',
+    ],
     acak: (r) => {
       const b = pilihAcak(r, PENYEBUT);
       const k = pilihAcak(r, [acakBulat(r, 2, 12), acakBulat(r, 2, 12) * 5, acakBulat(r, 2, 20) * 10]);
@@ -566,6 +590,11 @@ export const MODE_PECAHAN: ModeArena[] = [
     id: 'banding',
     nama: 'Bandingkan',
     penjelasan: ['Kali silang: pembilang kiri × penyebut kanan, lalu pembilang kanan × penyebut kiri. Hasil yang lebih besar menunjukkan pecahan yang lebih besar.', 'Contoh: 3/5 dan 5/8 → 3 × 8 = 24 dan 5 × 5 = 25 → 24 < 25, jadi 3/5 < 5/8.'],
+    trik: [
+      'Penyebut sama → bandingkan pembilang. Pembilang sama → yang penyebutnya lebih KECIL justru lebih besar (1/3 > 1/5).',
+      'Bandingkan dengan 1/2: 3/7 kurang dari setengah, 4/7 lebih dari setengah.',
+      'Selisih ke 1: 7/8 kurang 1/8 dan 8/9 kurang 1/9; karena 1/9 lebih kecil, 8/9 lebih besar.',
+    ],
     acak: (r) => {
       const b1 = acakBulat(r, 2, 12), a1 = acakBulat(r, 1, b1 - 1);
       let a2: number, b2: number;
@@ -597,5 +626,6 @@ export const ARENA_PECAHAN: BabArena = {
   id: 'pecahan',
   judul: 'Arena latihan pecahan',
   ajakan: 'Pilih jenis soal, ambil soal acak sepuasnya, atau tulis soalmu sendiri. Setiap jawaban diberi beberapa cara penyelesaiannya.',
+  warna: 'var(--bab-pecahan)',
   mode: MODE_PECAHAN,
 };
