@@ -9,6 +9,8 @@ import TombolPaham from '~/components/unit/TombolPaham.tsx';
 import Berikutnya from '~/components/unit/Berikutnya.tsx';
 import KenapaPenting from '~/components/unit/KenapaPenting.astro';
 import TombolSaran from '~/components/unit/TombolSaran.astro';
+import Kegunaan from '~/components/unit/Kegunaan.astro';
+import PanelSamping from '~/components/unit/PanelSamping.tsx';
 import { ARENA_BAB } from '~/lib/situs.ts';
 
 export async function getStaticPaths() {
@@ -18,7 +20,7 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const u = entry.data;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const graf = await ambilGraf();
 const simpul = new Map(graf.simpul.map((s) => [s.id, s]));
 const prasyarat = u.prasyarat.map((p) => ({ id: p, judul: simpul.get(p)?.judul ?? p }));
@@ -27,8 +29,14 @@ const tetangga = keDepan(graf, u.id).map((s) => simpul.get(s.ke)!);
 const bab = INFO_BAB[u.bab];
 const segera = u.status === 'segera';
 const arena = ARENA_BAB[u.bab];
+const daftarIsi = segera ? [] : [
+  ...(u.kegunaan.length ? [{ slug: 'kegunaan', text: 'Kenapa perlu menguasai ini?' }] : []),
+  ...headings.filter((h) => h.depth === 2),
+  { slug: 'sudah-paham', text: 'Sudah paham?' },
+];
 ---
 <Dasar judul={u.judul} deskripsi={u.ringkas}>
+  <div class="tata">
   <article class="unit margin-merah" style={`--warna:var(--bab-${u.bab})`} data-pagefind-body>
     <header class="unit-kepala">
       <div class="meta">
@@ -40,6 +48,8 @@ const arena = ARENA_BAB[u.bab];
       <h1><span class="judul-stabilo">{u.judul}</span></h1>
       <p class="ringkas">{u.ringkas}</p>
     </header>
+
+    {!segera && <Kegunaan kegunaan={u.kegunaan} />}
 
     {segera ? (
       <section class="kartu selotip segera">
@@ -66,7 +76,7 @@ const arena = ARENA_BAB[u.bab];
           </a>
         )}
 
-        <section class="paham kartu">
+        <section class="paham kartu" id="sudah-paham">
           <h2 class="h-kecil">Sudah paham?</h2>
           <p>Tandai unit ini. Unit-unit sesudahnya akan terbuka di <a href="/peta-saya/">Peta saya</a>.</p>
           <TombolPaham client:idle id={u.id} />
@@ -75,7 +85,7 @@ const arena = ARENA_BAB[u.bab];
     )}
 
     <section aria-labelledby="judul-penting">
-      <h2 id="judul-penting">Kenapa ini penting?</h2>
+      <h2 id="judul-penting">Membuka jalan ke</h2>
       <KenapaPenting graf={graf} id={u.id} />
     </section>
 
@@ -88,10 +98,57 @@ const arena = ARENA_BAB[u.bab];
 
     <TombolSaran halaman={`/unit/${u.id}/`} judul={u.judul} />
   </article>
+
+  <aside class="samping" aria-label="Navigasi unit">
+    {daftarIsi.length > 0 && (
+      <nav class="daftar-isi" aria-labelledby="judul-isi">
+        <h2 id="judul-isi">📍 Di halaman ini</h2>
+        <ol>
+          {daftarIsi.map((h) => <li><a href={`#${h.slug}`} data-isi={h.slug}>{h.text}</a></li>)}
+        </ol>
+      </nav>
+    )}
+    <PanelSamping client:idle graf={graf} id={u.id} namaBab={bab.nama} />
+    {arena && <a class="btn kecil arena-samping" href={`/latihan/${arena}/`}>🎯 Arena latihan {bab.nama.toLowerCase()}</a>}
+  </aside>
+  </div>
 </Dasar>
 
+<script>
+  // Sorot bagian yang sedang dibaca di "Di halaman ini".
+  const tautan = new Map([...document.querySelectorAll<HTMLAnchorElement>('.daftar-isi a')].map((a) => [a.dataset.isi!, a]));
+  const bagian = [...tautan.keys()].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+  if (bagian.length && 'IntersectionObserver' in window) {
+    const terlihat = new Set<string>();
+    const sorot = () => {
+      const aktif = bagian.find((el) => terlihat.has(el.id))?.id;
+      tautan.forEach((a, id) => (id === aktif ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+    };
+    const io = new IntersectionObserver((entri) => {
+      for (const e of entri) (e.isIntersecting ? terlihat.add(e.target.id) : terlihat.delete(e.target.id));
+      sorot();
+    }, { rootMargin: '-80px 0px -55% 0px' });
+    bagian.forEach((el) => io.observe(el));
+  }
+</script>
+
 <style>
-  .unit { max-width: 860px; }
+  .unit { max-width: 860px; min-width: 0; }
+  .samping { display: none; }
+  @media (min-width: 1180px) {
+    .tata { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 40px; align-items: start; }
+    .samping {
+      display: flex; flex-direction: column; gap: 22px; position: sticky; top: 84px;
+      max-height: calc(100vh - 100px); overflow-y: auto; padding: 4px 4px 16px 18px;
+      border-left: 2px dashed var(--kotak); scrollbar-width: thin;
+    }
+  }
+  .daftar-isi h2 { font: 700 19px var(--tulisan); margin: 0 0 8px; }
+  .daftar-isi ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; counter-reset: isi; }
+  .daftar-isi a { display: block; padding: 3px 8px; border-left: 3px solid transparent; text-decoration: none; color: var(--pudar); }
+  .daftar-isi a:hover { color: var(--tinta); }
+  .daftar-isi a[aria-current] { color: var(--tinta); font-weight: 700; border-left-color: var(--pulpen); background: var(--kotak); border-radius: 0 6px 6px 0; }
+  .arena-samping { align-self: flex-start; }
   .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .judul-stabilo { background: linear-gradient(100deg, transparent 1%, color-mix(in srgb, var(--warna) 75%, transparent) 3% 97%, transparent 99%) 0 70% / 100% 45% no-repeat; padding: 0 .1em; }
   .ringkas { font-size: 20px; color: var(--pudar); }

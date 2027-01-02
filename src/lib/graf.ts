@@ -72,6 +72,9 @@ export function periksaGraf(units: Unit[]): string[] {
         else if (!peta.has(r)) salah.push(`${u.id}: ${jenis} "${r}" tidak ada`);
       }
     }
+    if (u.status !== 'segera' && (u.kegunaan.length < 2 || u.kegunaan.length > 4)) {
+      salah.push(`${u.id}: kegunaan harus 2–4 butir (sekarang ${u.kegunaan.length})`);
+    }
     for (const p of u.prasyarat) {
       const q = peta.get(p);
       if (q && FASE.indexOf(u.fase) < FASE.indexOf(q.fase)) {
@@ -152,4 +155,60 @@ export function statusBelajar(s: Simpul, selesai: Set<string>): StatusBelajar {
   if (s.status === 'segera') return 'segera';
   if (selesai.has(s.id)) return 'selesai';
   return s.prasyarat.every((p) => selesai.has(p)) ? 'siap' : 'terkunci';
+}
+
+export interface Rekomendasi {
+  id: string;
+  /** Kenapa unit ini disarankan. */
+  alasan: 'lanjutan' | 'satu-bab' | 'dasar' | 'siap';
+  /** Prasyarat yang belum selesai (kosong = siap dipelajari). */
+  kurang: string[];
+}
+
+/**
+ * Rekomendasi unit berikutnya setelah `id`, berdasarkan progres `selesai`:
+ * 1) lanjutan langsung dari unit ini, yang siap lebih dulu;
+ * 2) unit siap yang menjadi dasar (leluhur lewat prasyarat) unit ini;
+ * 3) unit lain di bab yang sama yang sudah siap, sesuai urutan bab;
+ * 4) unit lain mana pun yang sudah siap, yang fasenya paling rendah.
+ * Unit "segera", yang sudah selesai, dan unit ini sendiri tidak disarankan.
+ */
+export function rekomendasi(g: Graf, id: string, selesai: Set<string>, jumlah = 4): Rekomendasi[] {
+  const simpul = new Map(g.simpul.map((s) => [s.id, s]));
+  const kini = simpul.get(id);
+  const hasil: Rekomendasi[] = [];
+  const dipakai = new Set([id]);
+  const boleh = (s: Simpul | undefined): s is Simpul => !!s && !dipakai.has(s.id) && s.status !== 'segera' && !selesai.has(s.id);
+  const kurang = (s: Simpul) => s.prasyarat.filter((p) => p !== id && !selesai.has(p));
+  const tambah = (s: Simpul, alasan: Rekomendasi['alasan']) => {
+    dipakai.add(s.id);
+    hasil.push({ id: s.id, alasan, kurang: kurang(s) });
+  };
+
+  const lanjutan = keDepan(g, id).map((s) => simpul.get(s.ke)).filter(boleh);
+  lanjutan.sort((a, b) => kurang(a).length - kurang(b).length || FASE.indexOf(a.fase) - FASE.indexOf(b.fase) || a.urutan - b.urutan);
+  for (const s of lanjutan) if (hasil.length < jumlah) tambah(s, 'lanjutan');
+
+  const siap = g.simpul.filter((s) => boleh(s) && kurang(s).length === 0);
+  const urutFase = (a: Simpul, b: Simpul) => FASE.indexOf(a.fase) - FASE.indexOf(b.fase) || a.urutan - b.urutan;
+  const leluhur = new Set<string>();
+  const antre = [...(kini?.prasyarat ?? [])];
+  while (antre.length) {
+    const p = antre.pop()!;
+    if (leluhur.has(p)) continue;
+    leluhur.add(p);
+    antre.push(...(simpul.get(p)?.prasyarat ?? []));
+  }
+  for (const s of siap.filter((s) => leluhur.has(s.id)).sort(urutFase)) {
+    if (hasil.length < jumlah && boleh(s)) tambah(s, 'dasar');
+  }
+  if (kini) {
+    for (const s of siap.filter((s) => s.bab === kini.bab).sort((a, b) => a.urutan - b.urutan)) {
+      if (hasil.length < jumlah && boleh(s)) tambah(s, 'satu-bab');
+    }
+  }
+  for (const s of [...siap].sort(urutFase)) {
+    if (hasil.length < jumlah && boleh(s)) tambah(s, 'siap');
+  }
+  return hasil;
 }
