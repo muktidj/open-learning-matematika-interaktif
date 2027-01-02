@@ -1,0 +1,4 @@
+# Hanya pengaturan yang menyimpang dari bawaan Supabase CLI.
+[functions.kabari-saran]
+# Dipanggil Database Webhook dengan header rahasia sendiri (x-kunci-webhook), bukan JWT pengguna.
+verify_jwt = false

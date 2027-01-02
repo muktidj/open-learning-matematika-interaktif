@@ -4,11 +4,13 @@
 export const REPO = 'muktidj/open-learning-matematika-interaktif';
 
 /**
- * Formulir saran TANPA akun (mis. Google Form atau Tally) untuk siswa, orang tua, dan guru.
- * Kosongkan bila belum ada; kartu "tanpa akun" di /saran/ akan disembunyikan.
- * Contoh: 'https://forms.gle/xxxxxxxx'
+ * Supabase untuk wadah saran (lihat .env.example dan docs/SUPABASE.md).
+ * Bila kosong, formulir di /saran/ diganti ajakan lewat GitHub.
  */
-export const URL_FORMULIR = '';
+export const SUPABASE = {
+  url: import.meta.env.PUBLIC_SUPABASE_URL ?? '',
+  kunci: import.meta.env.PUBLIC_SUPABASE_KEY ?? '',
+};
 
 /** Bab yang punya Arena latihan → id arena (lihat src/lib/arena/index.ts). */
 export const ARENA_BAB: Record<string, string> = { pecahan: 'pecahan' };

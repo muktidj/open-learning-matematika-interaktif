@@ -22,6 +22,8 @@ const menu = [
   { href: '/latihan/', label: 'Latihan' },
   { href: '/cari/', label: 'Cari' },
 ];
+const diSaran = jalur.startsWith('/saran');
+const hrefSaran = `/saran/?${new URLSearchParams({ halaman: jalur, judul })}`;
 ---
 <!doctype html>
 <html lang="id">
@@ -64,6 +66,11 @@ const menu = [
     <footer class="kaki">
       <p>Proyek open source. Kode berlisensi MIT, materi berlisensi CC BY-SA 4.0. Ada yang keliru atau punya ide? <a href="/saran/">Kirim saran</a>.</p>
     </footer>
+    {!diSaran && (
+      <a class="saran-mengambang" href={hrefSaran} aria-label="Kirim saran tentang halaman ini">
+        <span aria-hidden="true">💬</span> <span class="teks">Saran</span>
+      </a>
+    )}
     <script>
       document.getElementById('ganti-tema')?.addEventListener('click', () => {
         const el = document.documentElement;
@@ -84,6 +91,18 @@ const menu = [
       .halaman.lebar { max-width: none; }
       .kaki { border-top: 2px dashed var(--kotak); padding: 24px max(4vw, 16px); color: var(--pudar); font-size: 15px; text-align: center; }
       .kaki p { margin: 0 auto; }
+      .kaki { padding-bottom: 88px; }
+      .saran-mengambang {
+        position: fixed; z-index: 40; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+        display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 18px;
+        font-weight: 700; text-decoration: none; color: #1f3c88; background: var(--stabilo);
+        border: 2px solid var(--tinta); border-radius: 999px; box-shadow: 3px 3px 0 var(--bayang);
+      }
+      .saran-mengambang:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--bayang); }
+      .saran-mengambang:focus-visible { outline: 3px solid var(--pulpen); outline-offset: 3px; }
+      @media (max-width: 520px) { .saran-mengambang { padding: 0 14px; } .saran-mengambang .teks { display: none; } }
+      @media (prefers-reduced-motion: reduce) { .saran-mengambang:hover { transform: none; } }
+      @media print { .saran-mengambang { display: none; } }
     </style>
   </body>
 </html>
