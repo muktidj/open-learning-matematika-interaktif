@@ -20,6 +20,12 @@ export const skemaUnit = z.object({
   mendukung: z.array(idUnit).default([]),
   penerapan: z.array(idUnit).default([]),
   status: z.enum(STATUS).default('draf'),
+  /**
+   * Kegunaan menguasai materi ini, dalam hidup sehari-hari maupun di matematika berikutnya.
+   * Kalimat pendek yang diawali kata kerja, mis. "Menghitung diskon saat belanja".
+   * Wajib 2–4 butir untuk unit yang bukan "segera" (diperiksa cek-graf).
+   */
+  kegunaan: z.array(z.string().min(1)).default([]),
   /** Urutan tampil di dalam bab (kecil = lebih awal). */
   urutan: z.number().default(100),
 });
