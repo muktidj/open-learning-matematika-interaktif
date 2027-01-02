@@ -104,6 +104,12 @@ Komponen React yang bisa dipakai ulang di MDX. Daftar awal ada di
   kotak utuh untuk pecahan campuran), atau pilihan ganda.
 - Setelah menjawab, tampil **langkah penyelesaian** (bila pembangkit menyediakannya).
 - Pecahan di teks soal ("3/4", "2 1/4") ditampilkan bertumpuk seperti di buku.
+- **🎲 Ganti soal**: soal yang belum dijawab boleh diganti dengan soal acak lain
+  dari jenis yang sama. Tombol hilang setelah menjawab agar skor tidak diakali.
+- Setelah satu paket selesai, pengguna memilih **paket soal baru** atau
+  **♾️ terus latihan**: soal acak tanpa batas di halaman unit, dengan hitungan
+  benar dan runtunan, berhenti kapan saja lewat tombol *Selesai*. Arena (F9)
+  tetap untuk latihan per bab dengan rekor tersimpan.
 
 ### F7. Pencarian (MVP)
 
