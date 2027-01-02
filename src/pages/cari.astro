@@ -1,0 +1,19 @@
+---
+import Dasar from '~/layouts/Dasar.astro';
+---
+<Dasar judul="Cari">
+  <h1>Cari konsep</h1>
+  <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+  <div id="cari"></div>
+  <p class="pudar catatan">Pencarian aktif setelah <code>npm run build</code> (tidak tersedia di mode dev).</p>
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    if (window.PagefindUI) {
+      new PagefindUI({ element: '#cari', showSubResults: true, translations: { placeholder: 'Ketik konsep, mis. pecahan senilai', zero_results: 'Tidak ada hasil untuk [SEARCH_TERM]' } });
+      document.querySelector('.catatan')?.remove();
+    }
+  </script>
+  <style is:global>
+    #cari { --pagefind-ui-primary: var(--tinta); --pagefind-ui-text: var(--tinta); --pagefind-ui-background: var(--sel); --pagefind-ui-border: var(--tinta); --pagefind-ui-tag: var(--kotak); --pagefind-ui-font: var(--huruf); --pagefind-ui-border-width: 2px; }
+  </style>
+</Dasar>

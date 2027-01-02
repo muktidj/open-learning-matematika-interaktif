@@ -1,0 +1,68 @@
+---
+id: kuadrat
+judul: "Bilangan kuadrat"
+ringkas: "Bilangan yang bisa disusun menjadi persegi: 1, 4, 9, 16, 25, …"
+fase: C
+topik: bilangan
+bab: akar
+menit: 10
+urutan: 10
+prasyarat: [perkalian-dasar]
+mendukung: [perkalian-luas]
+penerapan: [akar-kuadrat]
+kegunaan:
+  - Menghitung luas ubin atau kebun berbentuk persegi
+  - Menghitung cepat perkalian bilangan yang sama di kepala
+  - Menjadi dasar untuk belajar akar kuadrat
+status: draf
+---
+import PersegiAkar from '~/components/viz/PersegiAkar.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Lantai kamarmu berbentuk persegi, 4 ubin ke samping dan 4 ubin ke belakang. Berapa ubin yang
+dibutuhkan untuk menutup seluruh lantai?
+
+## Konsep
+
+Bilangan yang dikalikan dengan **dirinya sendiri** disebut **dikuadratkan**, ditulis dengan
+pangkat 2 kecil di kanan atas:
+
+$$4^2 = 4 \times 4 = 16$$
+
+Hasilnya, 16, disebut **bilangan kuadrat**, karena 16 ubin bisa disusun menjadi **persegi**
+yang sempurna. Bilangan kuadrat adalah 1, 4, 9, 16, 25, 36, 49, … Inilah sebabnya
+$n^2$ dibaca "$n$ kuadrat": ia sama dengan **luas persegi** bersisi $n$.
+
+## Coba sendiri
+
+Ubah panjang sisi persegi dan lihat berapa ubin yang dibutuhkan. Tekan "Bandingkan" untuk
+melihat kenapa $3^2$ bukan $3 \times 2$.
+
+<PersegiAkar client:visible mode="kuadrat" n={16} />
+
+<Kotak jenis="info" judul="Pola tersembunyi">
+Dari persegi 3 × 3 ke 4 × 4, kamu menambah satu "huruf L" berisi $3 + 4 = 7$ ubin.
+Selisih bilangan kuadrat berurutan selalu bilangan ganjil:
+$1, 4, 9, 16, 25$ bertambah $3, 5, 7, 9$. Coba cek dengan visual di atas!
+</Kotak>
+
+<Kotak jenis="contoh" judul="Contoh: kebun Pak Darto">
+Kebun sayur Pak Darto berbentuk persegi dengan sisi 7 meter. Luasnya
+$7^2 = 7 \times 7 = 49$ m². Kalau ia ingin memagari kebun itu, panjang pagarnya adalah
+**keliling**, $4 \times 7 = 28$ m. Luas dan keliling itu berbeda, jangan tertukar.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+**Kuadrat bukan dikali 2.** $3^2 = 3 \times 3 = 9$, bukan $3 \times 2 = 6$.
+Angka 2 kecil itu artinya bilangannya **muncul dua kali** dalam perkalian ($3 \times 3$), bukan "kali 2".
+(Hanya untuk 2 kebetulan sama: $2^2 = 2 \times 2 = 4$.)
+</Kotak>
+
+Mengalikan bilangan sebagai luas persegi panjang juga dipakai di
+[perkalian cara kotak](/unit/perkalian-luas). Misalnya $13^2$ bisa dipecah jadi
+$10^2 + 10 \times 3 + 3 \times 10 + 3^2 = 100 + 30 + 30 + 9 = 169$.
+
+## Latihan
+
+<Latihan client:visible jenis={['kuadrat', 'kuadrat-luas', 'kuadrat-cek']} jumlah={6} />

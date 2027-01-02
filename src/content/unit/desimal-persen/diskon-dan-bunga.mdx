@@ -1,0 +1,65 @@
+---
+id: diskon-dan-bunga
+judul: "Diskon, kenaikan harga, bunga"
+ringkas: "Persen di dunia nyata: diskon bertingkat, kenaikan harga, dan bunga tabungan."
+fase: D
+topik: bilangan
+bab: desimal-persen
+menit: 15
+urutan: 70
+prasyarat: [persen-dari-bilangan]
+mendukung: []
+penerapan: []
+kegunaan:
+  - Menghitung harga akhir barang diskon saat belanja online
+  - Membandingkan kenaikan harga bahan pokok dari waktu ke waktu
+  - Memperkirakan bunga tabungan atau cicilan sebelum memutuskan
+status: draf
+---
+import KalkulatorDiskon from '~/components/viz/KalkulatorDiskon.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Spanduk di marketplace: **"DISKON 50% + 20%!"** Banyak yang langsung berpikir, "Wah, total 70%!"
+Sayangnya, tidak. Lalu kalau harga cabai naik 20% lalu turun 20%, apakah kembali seperti semula?
+
+## Konsep
+
+Kunci semuanya: persen selalu **dari** sesuatu, dan "sesuatu" itu bisa berubah.
+
+- **Diskon $p\%$**: kamu membayar $(100 - p)\%$ dari harga. Diskon 20% → bayar 80% → kali 0,8.
+- **Naik $p\%$**: harga baru $(100 + p)\%$ dari harga lama. Naik 20% → kali 1,2.
+- **Diskon bertingkat**: diskon kedua dihitung dari harga **setelah** diskon pertama.
+  "50% + 20%" → $0{,}5 \times 0{,}8 = 0{,}4$, jadi kamu bayar 40%, potongannya 60%.
+- **Bunga sederhana**: tiap tahun bunganya $r\%$ dari tabungan **awal**:
+  $\text{total} = \text{tabungan} + \text{tabungan} \times \frac{r}{100} \times \text{tahun}$.
+
+## Coba sendiri
+
+Ubah harga dan persennya. Garis merah putus-putus menandai harga awal (100%).
+Tekan ▶ untuk melihat langkahnya satu per satu.
+
+<KalkulatorDiskon client:visible mode="diskon" harga={200000} diskon1={50} diskon2={20} />
+
+<Kotak jenis="contoh" judul="Contoh: harga cabai">
+Harga cabai rawit Rp100.000 per kg. Saat musim hujan naik 20%: $100.000 \times 1{,}2 = 120.000$.
+Setelah panen, turun 20%: $120.000 \times 0{,}8 = 96.000$. Harganya **Rp96.000**, bukan Rp100.000!
+Turun 20% dihitung dari Rp120.000, jadi potongannya Rp24.000, lebih besar dari kenaikan Rp20.000.
+</Kotak>
+
+<Kotak jenis="contoh" judul="Contoh: bunga tabungan">
+Kamu menabung Rp1.000.000 dengan bunga sederhana 3% per tahun. Bunga setahun:
+3% × Rp1.000.000 = Rp30.000. Setelah 2 tahun: Rp1.000.000 + 2 × Rp30.000 = **Rp1.060.000**.
+Bank sungguhan sering memakai cara lain (bunga majemuk, potongan pajak dan biaya admin),
+jadi angka di buku tabungan bisa sedikit berbeda.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+- Diskon 50% + 20% **bukan** diskon 70%. Rp200.000 → Rp100.000 → Rp80.000, jadi potongannya 60%.
+- Naik 20% lalu turun 20% **tidak** kembali ke semula, karena "dari"-nya berbeda.
+  Hasilnya selalu sedikit **lebih kecil**: $1{,}2 \times 0{,}8 = 0{,}96$.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['diskon-bayar', 'diskon-bertingkat', 'diskon-setara', 'diskon-naik-turun', 'bunga-tabungan']} jumlah={6} />

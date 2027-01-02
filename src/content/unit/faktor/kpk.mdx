@@ -1,0 +1,65 @@
+---
+id: kpk
+judul: KPK
+ringkas: Kelipatan persekutuan terkecil, yaitu bilangan pertama yang menjadi kelipatan dua bilangan sekaligus.
+fase: C
+topik: bilangan
+bab: faktor
+menit: 12
+urutan: 50
+prasyarat: [kelipatan, faktorisasi-prima]
+penerapan: [menyamakan-penyebut]
+kegunaan:
+  - Mencari kapan dua jadwal rutin jatuh di hari yang sama
+  - Menentukan jumlah barang agar bisa dikemas pas tanpa sisa
+  - Menjadi alat untuk menyamakan penyebut pecahan
+status: draf
+---
+import LampuKelipatan from '~/components/viz/LampuKelipatan.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Di halte, **bus A** datang tiap 4 menit dan **bus B** tiap 6 menit. Pukul 07.00 keduanya
+datang bersamaan. Kapan mereka bertemu lagi di halte?
+
+## Konsep
+
+Kelipatan 4 adalah 4, 8, **12**, 16, 20, **24**, … dan kelipatan 6 adalah 6, **12**, 18, **24**, …
+Bilangan yang muncul di kedua daftar disebut **kelipatan persekutuan**. Yang paling kecil
+disebut **KPK** (Kelipatan Persekutuan Terkecil).
+
+$$\text{KPK}(4, 6) = 12$$
+
+Jadi bus A dan bus B bertemu lagi 12 menit kemudian, pukul 07.12.
+
+## Coba sendiri
+
+Setiap lampu kuning menyala tiap $a$ langkah, lampu pink tiap $b$ langkah. Cari lampu yang
+menyala **bersamaan** untuk pertama kali.
+
+<LampuKelipatan client:visible a={4} b={6} />
+
+## Cara cepat: pohon faktor
+
+Kalau bilangannya besar, mendaftar kelipatan jadi melelahkan. Pakai faktorisasi prima:
+
+$$12 = 2^2 \times 3 \qquad 18 = 2 \times 3^2$$
+
+Ambil **setiap faktor prima** yang muncul, dengan **pangkat terbesarnya**:
+
+$$\text{KPK}(12, 18) = 2^2 \times 3^2 = 36$$
+
+<Kotak jenis="contoh" judul="Contoh: lampu hias">
+Lampu merah berkedip tiap 8 detik, lampu hijau tiap 12 detik. Kelipatan 8: 8, 16, **24**.
+Kelipatan 12: 12, **24**. Jadi keduanya berkedip bersamaan tiap **24 detik**.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+Banyak yang mengira KPK selalu $a \times b$. Untuk 4 dan 6, $4 \times 6 = 24$ memang kelipatan
+bersama, tapi **bukan yang terkecil**: 12 datang lebih dulu. KPK baru sama dengan $a \times b$
+kalau kedua bilangan tidak punya faktor bersama selain 1, misalnya 4 dan 5.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['kpk', 'kpk-cerita']} jumlah={5} />

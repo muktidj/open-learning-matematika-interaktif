@@ -1,0 +1,79 @@
+---
+id: menyamakan-penyebut
+judul: "Menyamakan penyebut"
+ringkas: "Membuat potongan dua pecahan sama besar sebelum dijumlahkan, memakai KPK."
+fase: C
+topik: bilangan
+bab: pecahan
+menit: 12
+urutan: 50
+prasyarat: [pecahan-senilai, kpk]
+mendukung: []
+penerapan: [penjumlahan-pecahan]
+kegunaan:
+  - Menjumlahkan takaran resep seperti ½ gelas dan ⅓ gelas
+  - Membandingkan dua bagian yang dibagi dengan cara berbeda
+  - Menjadi langkah wajib sebelum menambah dan mengurangi pecahan
+status: draf
+---
+import SamakanPenyebut from '~/components/viz/SamakanPenyebut.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Di meja ada sisa $\frac{1}{4}$ martabak cokelat dan $\frac{1}{6}$ martabak keju (ukurannya sama).
+Kalau digabung, jadi berapa martabak? Susahnya: potongan seperempat dan potongan seperenam
+**beda ukuran**. Kita tidak bisa bilang "1 potong + 1 potong = 2 potong" begitu saja.
+
+## Konsep
+
+Solusinya: potong ulang kedua martabak sampai semua potongan **sama besar**. Penyebut baru harus
+bisa dibagi oleh kedua penyebut lama, artinya kelipatan bersama. Yang paling hemat adalah
+kelipatan persekutuan **terkecil**: KPK.
+
+$$\text{KPK}(4, 6) = 12 \qquad \frac{1}{4} = \frac{1 \times 3}{4 \times 3} = \frac{3}{12} \qquad \frac{1}{6} = \frac{1 \times 2}{6 \times 2} = \frac{2}{12}$$
+
+Sekarang semua potongannya per dua belas, dan $\frac{3}{12} + \frac{2}{12} = \frac{5}{12}$.
+Ingat, pembilang harus ikut dikali, supaya nilainya tetap (seperti di
+[pecahan senilai](/unit/pecahan-senilai/)).
+
+<Kotak jenis="info" judul="Cerita besar #2: KPK untuk menyamakan penyebut">
+[KPK](/unit/kpk/) yang dulu dipakai menebak kapan dua bus datang bersamaan, di sini mencari ukuran
+potongan yang "pas" untuk kedua pecahan. Pasangan yang perlu diingat: **FPB untuk menyederhanakan,
+KPK untuk menyamakan penyebut.**
+</Kotak>
+
+## Coba sendiri
+
+Tekan **Potong sampai sama besar**. Garis tebal adalah potongan lama, garis putus-putus adalah
+potongan baru. Lalu bandingkan dengan cara kali silang.
+
+<SamakanPenyebut client:visible p={1} q={4} r={1} s={6} tampilBanding={false} />
+
+## Dua cara, sama-sama benar
+
+- **Cara KPK**: penyebut baru = KPK. Angkanya paling kecil, jadi hitungan berikutnya ringan.
+- **Cara kali silang**: penyebut baru = penyebut pertama × penyebut kedua. Pasti berhasil tanpa
+  mencari KPK, tapi angkanya bisa membesar. Untuk $\frac14$ dan $\frac16$ kita dapat per 24, dan
+  hasil akhirnya perlu disederhanakan.
+
+Kalau kedua penyebut tidak punya faktor bersama (misalnya 3 dan 4), kedua cara memberi hasil sama:
+KPK(3, 4) = 3 × 4 = 12.
+
+<Kotak jenis="contoh" judul="Contoh: dua takaran resep">
+Resep A memakai $\frac{2}{3}$ gelas gula, resep B $\frac{3}{4}$ gelas. Samakan penyebutnya:
+KPK(3, 4) = 12.
+
+$$\frac{2}{3} = \frac{8}{12} \qquad \frac{3}{4} = \frac{9}{12}$$
+
+Sekarang mudah dilihat: resep B butuh sedikit lebih banyak gula.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+Hanya mengubah penyebut. $\frac{1}{4}$ ditulis jadi $\frac{1}{12}$? Itu sama dengan memotong
+martabak jadi kecil-kecil tapi tetap mengambil 1 potong, jelas jadi lebih sedikit. Penyebut dikali 3,
+**pembilang juga dikali 3**: $\frac{3}{12}$.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['samakan-kpk', 'samakan-pembilang']} jumlah={5} />

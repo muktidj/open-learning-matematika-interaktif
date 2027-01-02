@@ -1,0 +1,36 @@
+---
+import Dasar from '~/layouts/Dasar.astro';
+import PetaLengkap from '~/components/peta/PetaLengkap.tsx';
+import { ambilGraf, semuaUnit } from '~/lib/data-graf.ts';
+import { DAFTAR_BAB } from '~/lib/bab.ts';
+const graf = await ambilGraf();
+const units = await semuaUnit();
+---
+<Dasar judul="Peta lengkap" lebar>
+  <div class="atas">
+    <h1>Peta lengkap</h1>
+    <p class="pudar">Setiap kotak adalah satu konsep, setiap garis adalah hubungan. Klik kotak untuk menyorot tetangganya, klik dua kali untuk membukanya. Geser dan zoom sesukamu.</p>
+  </div>
+  <PetaLengkap client:only="react" graf={graf} />
+  <details class="daftar">
+    <summary>Daftar semua konsep dalam bentuk teks</summary>
+    {DAFTAR_BAB.map((b) => (
+      <section>
+        <h3>{b.nama}</h3>
+        <ul>
+          {units.filter((u) => u.data.bab === b.id).map((u) => (
+            <li>
+              <a href={`/unit/${u.data.id}/`}>{u.data.judul}</a>
+              {u.data.prasyarat.length > 0 && <span class="pudar"> — butuh: {u.data.prasyarat.map((p) => graf.simpul.find((s) => s.id === p)?.judul).join(', ')}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </details>
+</Dasar>
+<style>
+  .atas { max-width: 1180px; }
+  .daftar { margin-top: 24px; }
+  .daftar summary { cursor: pointer; font-weight: 700; }
+</style>

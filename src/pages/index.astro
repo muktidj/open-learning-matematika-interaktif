@@ -1,0 +1,103 @@
+---
+import Dasar from '~/layouts/Dasar.astro';
+import { semuaUnit, ambilGraf } from '~/lib/data-graf.ts';
+import { DAFTAR_BAB, NAMA_FASE } from '~/lib/bab.ts';
+import { ARENA_BAB } from '~/lib/situs.ts';
+
+const units = await semuaUnit();
+const graf = await ambilGraf();
+const perBab = DAFTAR_BAB.map((b) => ({ ...b, units: units.filter((u) => u.data.bab === b.id).map((u) => u.data) })).filter((b) => b.units.length);
+const nyata = units.filter((u) => u.data.status !== 'segera').length;
+---
+<Dasar judul="Peta Matematika">
+  <section class="pahlawan margin-merah">
+    <p class="tulisan sapa">Halo! 👋</p>
+    <h1>Matematika itu <span class="lingkar">saling terhubung</span>.<br />Yuk, jelajahi petanya.</h1>
+    <p class="lead">
+      {nyata} konsep dengan {graf.sisi.length} hubungan, dari perkalian sampai akar. Setiap konsep bisa kamu
+      <mark>mainkan</mark>, bukan cuma dibaca. Dan kamu selalu tahu: konsep ini dipakai untuk apa nanti.
+    </p>
+    <div class="aksi">
+      <a class="btn utama" href="/peta-saya/">Mulai belajar →</a>
+      <a class="btn" href="/peta/">Lihat peta lengkap</a>
+    </div>
+    <p class="pudar kecil">Dulu tidak suka matematika? Aku juga. <a href="/tentang/">Kenapa situs ini dibuat →</a></p>
+    <p class="pudar kecil" id="lanjut" hidden>Terakhir kamu membuka <a href="#"></a>.</p>
+  </section>
+
+  <section class="cerita">
+    <div class="kartu selotip" style="--warna:var(--bab-faktor)">
+      <h3>KPK dan FPB itu alat</h3>
+      <p>FPB untuk menyederhanakan pecahan, KPK untuk menyamakan penyebut. Bukan hafalan tanpa guna.</p>
+    </div>
+    <div class="kartu selotip miring" style="--warna:var(--bab-desimal-persen)">
+      <h3>Satu bilangan, tiga baju</h3>
+      <p class="tulisan besar">½ = 0,5 = 50%</p>
+    </div>
+    <div class="kartu selotip" style="--warna:var(--bab-cara-hitung)">
+      <h3>Banyak cara benar</h3>
+      <p>Orang Mesir kuno, India, Arab, dan Napier punya cara sendiri untuk mengalikan. Coba semuanya!</p>
+    </div>
+  </section>
+
+  {perBab.map((b) => (
+    <section class="bab" id={`bab-${b.id}`} style={`--warna:var(--bab-${b.id})`}>
+      <h2><span class="tanda-bab"></span>{b.nama}</h2>
+      <p class="pudar">{b.ajakan}{ARENA_BAB[b.id] && <> · <a href={`/latihan/${ARENA_BAB[b.id]}/`}>🎯 Arena latihan</a></>}</p>
+      <ol class="daftar-unit">
+        {b.units.map((u) => (
+          <li data-id={u.id} data-segera={u.status === 'segera' ? '' : undefined}>
+            {u.status === 'segera'
+              ? <span><strong>{u.judul}</strong><small>Segera hadir</small></span>
+              : <a href={`/unit/${u.id}/`}><strong>{u.judul}</strong><small>{NAMA_FASE[u.fase]} · ± {u.menit} menit</small></a>}
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+</Dasar>
+
+<script>
+  import { ambilProgres } from '~/lib/progres.ts';
+  const p = ambilProgres();
+  document.querySelectorAll<HTMLElement>('.daftar-unit li').forEach((li) => {
+    if (p.selesai[li.dataset.id!]) li.classList.add('selesai');
+  });
+  const el = document.querySelector<HTMLElement>(`.daftar-unit li[data-id="${p.terakhir}"] a`);
+  const lanjut = document.getElementById('lanjut');
+  if (el && lanjut) {
+    const a = lanjut.querySelector('a')!;
+    a.href = el.getAttribute('href')!;
+    a.textContent = el.querySelector('strong')!.textContent;
+    lanjut.hidden = false;
+  }
+</script>
+
+<style>
+  .pahlawan { padding: 24px 0 8px; }
+  .sapa { font-size: 28px; color: var(--pulpen); margin: 0; transform: rotate(-3deg); display: inline-block; }
+  .lead { font-size: 20px; }
+  .aksi { display: flex; flex-wrap: wrap; gap: 14px; margin: 24px 0 8px; }
+  .kecil { font-size: 15px; }
+  .cerita { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px; margin: 48px 0; }
+  .cerita .kartu { transform: rotate(-1deg); }
+  .cerita .kartu.miring { transform: rotate(1.2deg); }
+  .cerita h3 { margin-top: 6px; }
+  .besar { font-size: 34px; margin: 0; }
+  .bab { margin-top: 48px; }
+  .tanda-bab { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: var(--warna); border: 2px solid var(--tinta); margin-right: 12px; vertical-align: middle; }
+  .daftar-unit { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; counter-reset: u; }
+  .daftar-unit li { counter-increment: u; }
+  .daftar-unit a, .daftar-unit li > span {
+    position: relative; display: flex; flex-direction: column; height: 100%; padding: 12px 14px 12px 50px; text-decoration: none;
+    background: var(--sel); border: 2px solid var(--tinta); border-radius: 10px; box-shadow: 3px 3px 0 var(--bayang); transition: transform .1s;
+  }
+  .daftar-unit a:hover { transform: translate(-2px, -2px) rotate(-.5deg); box-shadow: 5px 5px 0 var(--bayang); color: var(--tinta); }
+  .daftar-unit a::before, .daftar-unit li > span::before {
+    content: counter(u); position: absolute; left: 10px; top: 12px; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--warna); border: 2px solid var(--tinta); display: grid; place-items: center; font: 700 15px var(--tulisan); color: #1f3c88;
+  }
+  .daftar-unit li.selesai a::before { content: '✓'; background: var(--benar); color: white; }
+  .daftar-unit li[data-segera] > span { opacity: .6; border-style: dashed; box-shadow: none; }
+  .daftar-unit small { color: var(--pudar); }
+</style>

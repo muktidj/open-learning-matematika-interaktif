@@ -1,0 +1,72 @@
+---
+id: fpb
+judul: "FPB"
+ringkas: "Faktor persekutuan terbesar, yaitu bilangan terbesar yang membagi habis dua bilangan sekaligus."
+fase: C
+topik: bilangan
+bab: faktor
+menit: 12
+urutan: 50
+prasyarat: [faktor, faktorisasi-prima]
+mendukung: []
+penerapan: [menyederhanakan-pecahan]
+kegunaan:
+  - Membuat parsel dengan isi sama banyak dari beberapa jenis barang
+  - Memotong kain atau pita menjadi potongan terpanjang yang sama
+  - Menjadi alat untuk menyederhanakan pecahan
+status: draf
+---
+import UbinFPB from '~/components/viz/UbinFPB.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Menjelang Lebaran, kamu punya **24 cokelat** dan **36 permen**. Semuanya mau dibagi rata ke
+dalam hampers, tanpa sisa. Paling banyak berapa hampers yang bisa kamu buat?
+
+## Konsep
+
+Banyak hampers harus membagi habis 24 **dan** 36, jadi harus **faktor bersama** keduanya.
+
+$$\begin{aligned} \text{Faktor } 24 &: 1, 2, 3, 4, 6, 8, \mathbf{12}, 24 \\ \text{Faktor } 36 &: 1, 2, 3, 4, 6, 9, \mathbf{12}, 18, 36 \end{aligned}$$
+
+Faktor bersama: 1, 2, 3, 4, 6, 12. Yang terbesar disebut **FPB** (Faktor Persekutuan Terbesar).
+
+$$\text{FPB}(24, 36) = 12$$
+
+Jadi kamu bisa membuat **12 hampers**, masing-masing berisi 2 cokelat dan 3 permen.
+
+## Coba sendiri
+
+Lantai berukuran 12 × 18 mau ditutup ubin persegi tanpa ada ubin yang dipotong. Coba berbagai
+ukuran ubin. Ubin terbesar yang pas adalah FPB. Lalu pindah ke mode **Potong cara Euclid**.
+
+<UbinFPB client:visible a={12} b={18} />
+
+## Cara cepat: pohon faktor
+
+Tulis faktorisasi prima keduanya, lalu ambil faktor prima yang **muncul di keduanya**, dengan
+**pangkat terkecil**:
+
+$$24 = 2^3 \times 3 \qquad 36 = 2^2 \times 3^2 \qquad \text{FPB} = 2^2 \times 3 = 12$$
+
+<Kotak jenis="sejarah" judul="Algoritma Euklides">
+Lebih dari 2.000 tahun lalu, **Euklides** menulis di buku *Elemen* cara mencari ukuran bersama
+terbesar dua bilangan: kurangi yang besar dengan yang kecil berulang-ulang. Itulah yang kamu
+lihat di mode "potong": potong persegi terbesar, lagi dan lagi. Cara ini masih dipakai komputer
+sampai sekarang karena sangat cepat untuk bilangan besar.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+**FPB dan KPK sering tertukar di soal cerita.** Tanyakan pada dirimu:
+- Apakah kita **membagi** sesuatu menjadi kelompok atau potongan yang sama? → **FPB**
+  (hampers, memotong pita, ubin terbesar). Hasilnya tidak lebih besar dari bilangan terkecil.
+- Apakah ada kejadian **berulang** yang dicari kapan **bertemu lagi**? → **[KPK](/unit/kpk)**
+  (jadwal bus, lampu berkedip). Hasilnya tidak lebih kecil dari bilangan terbesar.
+</Kotak>
+
+FPB juga alat utama untuk [menyederhanakan pecahan](/unit/menyederhanakan-pecahan):
+$\frac{24}{36}$ dibagi FPB-nya, 12, menjadi $\frac{2}{3}$.
+
+## Latihan
+
+<Latihan client:visible jenis={['fpb', 'fpb-cerita', 'fpb-atau-kpk']} jumlah={6} />

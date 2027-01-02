@@ -1,0 +1,78 @@
+---
+id: perkalian-kisi
+judul: "Perkalian kisi (gelosia)"
+ringkas: "Mengalikan bilangan besar dengan kisi berdiagonal, lalu menjumlahkan per diagonal."
+fase: C
+topik: bilangan
+bab: cara-hitung
+menit: 12
+urutan: 30
+prasyarat: [perkalian-luas]
+mendukung: []
+penerapan: [tulang-napier]
+kegunaan:
+  - Mengalikan bilangan besar dengan langkah yang rapi dan mudah dicek
+  - Memahami cara berhitung pedagang Eropa dan Arab zaman dulu
+  - Menjadi dasar untuk memahami tulang Napier
+status: draf
+---
+import PerkalianKisi from '~/components/viz/PerkalianKisi.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Bayangkan kamu harus menghitung $47 \times 36$ tanpa kalkulator, dan kamu tidak suka bersusun
+yang harus menggeser-geser baris. Ada cara yang lebih mirip mengisi teka-teki silang:
+gambar kotak-kotak, isi tiap kotak dengan perkalian kecil, lalu jumlahkan **miring**.
+
+## Konsep
+
+Tulis digit bilangan pertama di **atas** kisi dan digit bilangan kedua di **kanan**. Setiap sel
+dibelah garis miring. Di tiap sel, tulis hasil kali dua digit yang bertemu: **puluhan** di atas
+garis, **satuan** di bawahnya. Contohnya $7 \times 6 = 42$ ditulis 4 di atas dan 2 di bawah.
+
+Lalu jumlahkan angka-angka **per diagonal**, mulai dari pojok kanan bawah. Kalau jumlahnya 10 atau
+lebih, tulis satuannya dan **simpan** puluhannya ke diagonal berikutnya. Hasil akhir dibaca dari
+kiri atas, turun, lalu ke kanan.
+
+Kenapa harus miring? Bergeser satu sel ke kiri membuat nilainya 10 kali lebih besar, bergeser
+satu sel ke bawah membuatnya 10 kali lebih kecil. Jadi satu diagonal selalu berisi angka dengan
+**nilai tempat yang sama**: satuan, puluhan, ratusan, dan seterusnya. Sebenarnya tiap sel adalah
+satu potongan dari [perkalian cara kotak](/unit/perkalian-luas), hanya cara mencatatnya yang beda.
+
+## Coba sendiri
+
+Tekan **▶ Isi langkah demi langkah** dan perhatikan diagonal mana yang menyala. Lalu coba
+bilangan 3 digit, misalnya $472 \times 36$.
+
+<PerkalianKisi client:visible a={47} b={36} />
+
+<Kotak jenis="contoh" judul="Contoh: kardus air mineral">
+Satu kardus berisi 48 botol. Toko Bu Sari membeli 23 kardus. Berapa botol semuanya?
+
+Kisi $48 \times 23$ punya 4 sel: $4 \times 2 = 08$, $8 \times 2 = 16$, $4 \times 3 = 12$, $8 \times 3 = 24$.
+
+- Diagonal satuan: 4 → tulis **4**.
+- Diagonal puluhan: $6 + 2 + 2 = 10$ → tulis **0**, simpan 1.
+- Diagonal ratusan: $8 + 1 + 1 + 1 \text{ (simpanan)} = 11$ → tulis **1**, simpan 1.
+- Diagonal ribuan: $0 + 1 \text{ (simpanan)} = 1$ → tulis **1**.
+
+Dibaca dari kiri atas: **1.104** botol.
+</Kotak>
+
+<Kotak jenis="sejarah">
+Cara kisi sudah dikenal di dunia Islam dan India, lalu populer di Eropa. Orang Italia menyebutnya
+*gelosia*, karena kisi-kisinya mirip teralis jendela yang juga bernama *gelosia*. Cara ini
+kemudian menginspirasi [tulang Napier](/unit/tulang-napier).
+</Kotak>
+
+<Kotak jenis="hati-hati">
+**Menulis seluruh jumlah diagonal.** Kalau satu diagonal berjumlah 15, yang ditulis hanya **5**,
+dan 1 disimpan ke diagonal berikutnya (di kiri atasnya). Satu diagonal = satu digit hasil.
+
+**Lupa menulis 0 puluhan.** $2 \times 3 = 6$ ditulis sebagai **0** di atas dan **6** di bawah.
+Kalau 6 ditaruh di atas, ia pindah ke diagonal yang salah dan nilainya jadi 10 kali lipat.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['kisi-hasil', 'kisi-diagonal', 'kisi-tempat']} jumlah={5} />

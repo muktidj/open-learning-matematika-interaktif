@@ -1,0 +1,67 @@
+---
+id: perkalian-luas
+judul: "Perkalian cara kotak (luas)"
+ringkas: "Memecah bilangan jadi puluhan dan satuan, lalu menjumlahkan luas tiap kotak."
+fase: B
+topik: bilangan
+bab: cara-hitung
+menit: 12
+urutan: 10
+prasyarat: [perkalian-dasar]
+mendukung: []
+penerapan: [perkalian-kisi, kuadrat, perkalian-aljabar]
+kegunaan:
+  - Mengalikan bilangan dua angka di kepala dengan memecahnya
+  - Memahami kenapa perkalian bersusun bekerja
+  - Menjadi jembatan untuk bilangan kuadrat dan perkalian aljabar
+status: draf
+---
+import PerkalianLuas from '~/components/viz/PerkalianLuas.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Kamu hafal $2 \times 1$ dan $3 \times 4$. Tapi bagaimana dengan $23 \times 14$?
+Rahasianya: **pecah jadi potongan yang mudah**, lalu gambar sebagai kebun berbentuk persegi panjang.
+
+## Konsep
+
+Persegi panjang selebar 23 dan setinggi 14 punya luas $23 \times 14$ kotak kecil. Potong lebarnya
+jadi $20 + 3$ dan tingginya jadi $10 + 4$. Sekarang kebunnya terbagi menjadi 4 petak yang
+gampang dihitung:
+
+$$23 \times 14 = (20 + 3) \times (10 + 4) = 200 + 30 + 80 + 12 = 322$$
+
+Tidak ada yang hilang dan tidak ada yang dobel, jadi jumlah luas keempat petak sama dengan luas
+seluruh kebun. Inilah inti hampir semua cara perkalian bersusun.
+
+## Coba sendiri
+
+Ketuk setiap petak untuk melihat luasnya, atau tekan **Isi satu per satu**. Coba ubah angkanya.
+Ada berapa petak kalau salah satu bilangannya hanya satu angka?
+
+<PerkalianLuas client:visible a={23} b={14} />
+
+<Kotak jenis="contoh" judul="Contoh: ubin teras">
+Teras rumah Pak Budi berukuran 35 ubin × 12 ubin. Pecah: $35 = 30 + 5$ dan $12 = 10 + 2$.
+
+| × | 30 | 5 |
+|---|---|---|
+| **10** | 300 | 50 |
+| **2** | 60 | 10 |
+
+Jumlahkan: $300 + 50 + 60 + 10 = 420$ ubin.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+Godaan terbesar: hanya mengalikan puluhan dengan puluhan dan satuan dengan satuan,
+$23 \times 14 \to 20 \times 10 + 3 \times 4 = 212$. Itu baru 2 dari 4 petak! Petak "silang"
+$3 \times 10$ dan $20 \times 4$ ikut menjadi bagian kebun. Gambar kotaknya, maka tidak ada
+petak yang terlupa.
+</Kotak>
+
+Cara kotak ini akan muncul lagi: di **perkalian kisi** (kotaknya diberi garis miring),
+di **bilangan kuadrat** (kebunnya berbentuk persegi), dan di aljabar nanti.
+
+## Latihan
+
+<Latihan client:visible jenis={['perkalian-luas', 'perkalian-luas-kotak']} jumlah={5} />

@@ -1,0 +1,63 @@
+---
+id: pecahan-ke-desimal
+judul: "Pecahan ↔ desimal"
+ringkas: "Mengubah pecahan menjadi desimal dan sebaliknya."
+fase: C
+topik: bilangan
+bab: desimal-persen
+menit: 12
+urutan: 20
+prasyarat: [nilai-tempat-desimal, pecahan-senilai]
+mendukung: [porogapit]
+penerapan: [operasi-desimal, tiga-baju]
+kegunaan:
+  - Mengubah takaran resep seperti ¾ gelas menjadi angka timbangan
+  - Membandingkan dua pecahan dengan cepat lewat bentuk desimal
+  - Menjadi dasar untuk berhitung desimal dan persen
+status: draf
+---
+import TigaBaju from '~/components/viz/TigaBaju.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Resep kue butuh $\frac{3}{4}$ kg gula, tapi timbangan digital di rumah hanya menampilkan angka
+seperti **0,75**. Bagaimana menerjemahkan pecahan ke "bahasa timbangan"?
+
+## Konsep
+
+Pecahan dan desimal adalah **bilangan yang sama dengan baju berbeda**. Ada dua cara mengganti bajunya:
+
+1. **Ubah penyebutnya jadi 10, 100, atau 1000** (pakai pecahan senilai), lalu baca nilai tempatnya:
+   $\frac{3}{4} = \frac{75}{100} = 0{,}75$.
+2. **Bagi pembilang dengan penyebut.** Pecahan memang artinya pembagian: $\frac{3}{8} = 3 : 8$.
+   Pakai [porogapit](/unit/porogapit/) dengan menambah nol di belakang koma: $3{,}000 : 8 = 0{,}375$.
+
+Sebaliknya, desimal ke pecahan: tulis sebagai per 10, 100, atau 1000, lalu sederhanakan dengan FPB:
+$0{,}35 = \frac{35}{100} = \frac{7}{20}$.
+
+## Coba sendiri
+
+Ubah pembilang dan penyebut, lalu lihat baju desimalnya. Coba juga $\frac{1}{3}$ dan
+$\frac{1}{6}$: ada yang aneh dengan desimalnya! (Baju ketiga, persen, menunggu di unit
+[satu bilangan, tiga baju](/unit/tiga-baju/).)
+
+<TigaBaju client:visible a={3} b={4} baju={2} pilihan={['1/2', '3/4', '1/5', '1/8', '3/8', '7/20', '1/3', '1/6', '2/7']} />
+
+<Kotak jenis="contoh" judul="Contoh: porogapit 1 : 8">
+1 tidak bisa dibagi 8, jadi tulis 1,000 dan teruskan di belakang koma:
+10 : 8 = **1** sisa 2 → 20 : 8 = **2** sisa 4 → 40 : 8 = **5** sisa 0. Selesai, $\frac{1}{8} = 0{,}125$.
+
+Untuk $\frac{1}{3}$: 10 : 3 = **3** sisa 1 → 10 : 3 = **3** sisa 1 → … sisanya 1 terus, jadi
+$\frac{1}{3} = 0{,}333\ldots$ tidak pernah berhenti. Desimal **berhenti** hanya kalau penyebutnya
+(setelah disederhanakan) cuma punya faktor prima 2 dan 5, karena $10 = 2 \times 5$.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+$\frac{1}{8}$ **bukan** 0,8, dan $\frac{1}{4}$ **bukan** 0,4. Penyebut tidak langsung pindah ke
+belakang koma. 0,8 itu $\frac{8}{10}$, hampir 1 utuh, padahal $\frac{1}{8}$ hanya sepotong kecil
+martabak yang dibagi 8. Selalu ingat: pecahan = **pembilang dibagi penyebut**.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['pecdes-ke-desimal', 'pecdes-jebakan', 'pecdes-ke-pecahan']} jumlah={6} />

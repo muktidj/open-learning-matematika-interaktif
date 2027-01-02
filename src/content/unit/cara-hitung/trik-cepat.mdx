@@ -1,0 +1,71 @@
+---
+id: trik-cepat
+judul: "Trik cepat ×5, ×9, ×11"
+ringkas: "Jalan pintas perkalian dengan 5, 9, dan 11, dan alasan kenapa trik itu benar."
+fase: C
+topik: bilangan
+bab: cara-hitung
+menit: 10
+urutan: 60
+prasyarat: [perkalian-dasar]
+mendukung: []
+penerapan: []
+kegunaan:
+  - Menghitung cepat total belanja barang yang harganya kelipatan 5
+  - Mengecek hasil perkalian di kepala tanpa kalkulator
+  - Melatih rasa bilangan lewat pola perkalian
+status: draf
+---
+import TrikHitung from '~/components/viz/TrikHitung.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Pernah lihat orang menghitung $48 \times 5$ atau $78 \times 11$ secepat kilat? Mereka bukan jenius,
+mereka hanya tahu jalan pintasnya. Yang lebih seru: setiap jalan pintas punya **alasan**, jadi
+kamu tidak perlu sekadar menghafal.
+
+## Konsep
+
+- **Kali 5** = kali 10 lalu bagi 2, karena $5 = 10 \div 2$.
+- **Kali 9** = kali 10 lalu kurangi sekali, karena $9 = 10 - 1$.
+- **Kali 11** = kali 10 lalu tambah sekali, karena $11 = 10 + 1$. Untuk bilangan dua angka, hasilnya
+  bisa ditulis dengan **menyisipkan jumlah kedua angka di tengah**.
+
+Ketiganya memakai trik yang sama: **kalikan dengan 10 itu gampang**, lalu sesuaikan sedikit.
+
+## Coba sendiri: kali 5
+
+<TrikHitung client:visible trik="kali-5" a={48} />
+
+## Coba sendiri: kali 9 dengan jari
+
+Bentangkan kesepuluh jarimu. Untuk $9 \times 7$, lipat jari ketujuh dari kiri. Jari di kiri lipatan
+adalah puluhan, jari di kanan adalah satuan.
+
+<TrikHitung client:visible trik="kali-9" a={7} />
+
+## Coba sendiri: kali 11
+
+Coba $23$, lalu coba $78$. Apa yang berbeda?
+
+<TrikHitung client:visible trik="kali-11" a={78} />
+
+<Kotak jenis="contoh" judul="Contoh: belanja di warung">
+Kamu membeli 11 bungkus kerupuk seharga Rp35 ribu per bal. $35 \times 11$: sisipkan $3 + 5 = 8$
+di tengah, jadi $385$. Totalnya Rp385 ribu. Untuk 9 bal: $35 \times 9 = 350 - 35 = 315$ ribu.
+</Kotak>
+
+<Kotak jenis="sejarah" judul="Dari sejarah: sistem Trachtenberg">
+Aturan sisipkan untuk kali 11 adalah bagian dari sistem hitung cepat yang disusun **Jakow Trachtenberg**.
+Sistemnya berisi aturan-aturan pendek untuk mengalikan dengan bilangan tertentu, dan aturan-aturan itu bisa
+dijelaskan dengan penjumlahan bersusun biasa.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+Trik kali 11 punya jebakan. $78 \times 11$: jumlah $7 + 8 = 15$, dua angka! Jangan ditulis $7158$.
+Tulis $5$ di tengah dan **simpan 1** ke angka depan: $7 + 1 = 8$. Hasilnya $858$.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['trik-cepat-5', 'trik-cepat-9', 'trik-cepat-11', 'trik-cepat-11-simpan']} jumlah={6} />

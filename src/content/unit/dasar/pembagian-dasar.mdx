@@ -1,0 +1,65 @@
+---
+id: pembagian-dasar
+judul: "Pembagian: berbagi rata"
+ringkas: "Pembagian adalah membagi sama banyak, dan kebalikan dari perkalian."
+fase: B
+topik: bilangan
+bab: dasar
+menit: 10
+urutan: 20
+prasyarat: [perkalian-dasar]
+mendukung: []
+penerapan: [faktor, porogapit]
+kegunaan:
+  - Membagi kue atau permen sama rata dengan teman
+  - Menghitung jatah uang saku per hari dalam seminggu
+  - Menjadi dasar untuk belajar faktor dan pembagian bersusun
+status: draf
+---
+import ArrayTitik from '~/components/viz/ArrayTitik.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Ada **12 kue lapis** dan **3 piring**. Kamu ingin setiap piring berisi sama banyak, supaya
+tidak ada yang iri. Berapa kue di setiap piring?
+
+## Konsep
+
+Membagi rata bisa dilakukan seperti membagi kartu: taruh satu kue di tiap piring, ulangi terus
+sampai kue habis atau tidak cukup lagi untuk satu putaran. Hasilnya ditulis
+
+$$12 \div 3 = 4$$
+
+Pembagian adalah **kebalikan perkalian**: $12 \div 3 = 4$ karena $3 \times 4 = 12$.
+Kalau kuenya tidak pas, misalnya 14 kue ke 3 piring, tiap piring dapat 4 dan tersisa 2.
+Kita tulis $14 \div 3 = 4$ **sisa** 2.
+
+## Coba sendiri
+
+Ubah banyak kue dan piring, lalu tekan **Bagikan satu-satu**. Kue yang tidak bisa dibagi rata
+akan berkedip merah sebagai sisa. Coba juga buat piringnya **0**.
+
+<ArrayTitik client:visible mode="bagi" n={12} k={3} />
+
+<Kotak jenis="contoh" judul="Contoh: kelereng">
+Dina punya 23 kelereng untuk 4 temannya. Satu putaran butuh 4 kelereng.
+Setelah 5 putaran terpakai $4 \times 5 = 20$ kelereng, tersisa 3, tidak cukup untuk satu putaran lagi.
+Jadi $23 \div 4 = 5$ sisa 3. Cek: $4 \times 5 + 3 = 23$. ✓
+</Kotak>
+
+<Kotak jenis="hati-hati">
+**Membagi dengan 0 tidak bisa.** $12 \div 0$ artinya membagi 12 kue ke 0 piring: tidak ada
+tempat untuk menaruhnya. Cek dengan perkalian juga gagal: tidak ada bilangan yang kalau
+dikali 0 hasilnya 12. Tapi $0 \div 3 = 0$ boleh: 0 kue dibagi ke 3 piring, tiap piring dapat 0.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+**Pembagian tidak boleh ditukar.** $3 \times 4 = 4 \times 3$, tapi $12 \div 3$ tidak sama dengan
+$3 \div 12$. 12 kue untuk 3 anak berarti tiap anak dapat 4 kue. 3 kue untuk 12 anak berarti
+tiap anak hanya dapat sepotong kecil, kurang dari satu kue. Potongan kecil itu nanti kita sebut
+**pecahan**.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['pembagian-dasar-cerita', 'pembagian-dasar-sisa', 'pembagian-dasar-nol', 'pembagian-dasar-tukar']} jumlah={6} />

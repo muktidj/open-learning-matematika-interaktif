@@ -1,0 +1,80 @@
+---
+id: tulang-napier
+judul: "Tulang Napier"
+ringkas: "Batang-batang perkalian buatan John Napier untuk mengalikan tanpa menghafal tabel."
+fase: C
+topik: bilangan
+bab: cara-hitung
+menit: 12
+urutan: 40
+prasyarat: [perkalian-kisi]
+mendukung: []
+penerapan: []
+kegunaan:
+  - Memahami cara kerja alat hitung mekanik zaman dulu
+  - Melatih cara berpikir perkalian dari sudut lain
+  - Mengecek hasil perkalian bersusun dengan cara berbeda
+status: draf
+---
+import TulangNapier from '~/components/viz/TulangNapier.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Bagaimana kalau tabel perkalian bisa kamu **pegang**, susun, lalu baca seperti penggaris?
+Itulah tulang Napier: batang-batang kecil yang membuat perkalian besar jadi tinggal
+menjumlah angka-angka kecil.
+
+## Konsep
+
+Setiap batang (disebut "tulang") mewakili satu digit 0 sampai 9. Di batang itu tertulis
+kelipatan digitnya, dari 1 kali sampai 9 kali, masing-masing dalam kotak yang dibelah diagonal:
+**puluhan** di atas, **satuan** di bawah. Batang angka 7, misalnya, berisi 0|7, 1|4, 2|1, …, 6|3.
+
+Untuk menghitung $472 \times 6$, jajarkan tulang 4, 7, dan 2, lalu lihat **baris 6**.
+Kotak-kotaknya berbunyi 2|4, 4|2, 1|2. Jumlahkan per diagonal dari kanan, seperti pada
+[perkalian kisi](/unit/perkalian-kisi):
+
+$$2 \;\to\; 1 + 2 = 3 \;\to\; 4 + 4 = 8 \;\to\; 2 \qquad\Rightarrow\qquad 472 \times 6 = 2832$$
+
+Satu baris tulang Napier sama persis dengan satu baris kisi. Bedanya, semua hasil kali kecil sudah
+tercetak, jadi kamu tidak perlu menghafal tabel perkalian.
+
+## Coba sendiri
+
+Susun tulang 4, 7, 2, lalu coba baris yang berbeda. Coba juga bilangan yang membuat
+diagonalnya lebih dari 9, misalnya tulang 7, 8 dengan baris 9.
+
+<TulangNapier client:visible angka={472} baris={6} />
+
+<Kotak jenis="contoh" judul="Contoh: pengali dua digit">
+Satu tiket kereta Rp 472 ribu. Untuk 36 penumpang, berapa totalnya?
+
+Baca dua baris dari tulang 4-7-2:
+- baris 3: $472 \times 3 = 1416$
+- baris 6: $472 \times 6 = 2832$
+
+Angka 3 di 36 artinya 3 **puluhan**, jadi hasil baris 3 dikali 10:
+
+$$472 \times 36 = 14160 + 2832 = 16992$$
+
+Totalnya Rp 16.992 ribu, atau sekitar Rp 17 juta.
+</Kotak>
+
+<Kotak jenis="sejarah">
+John Napier, matematikawan dari Skotlandia, menerbitkan buku *Rabdologia* pada tahun 1617.
+Di buku itu ia menjelaskan batang-batang perkalian yang kemudian dikenal sebagai tulang Napier.
+Napier juga dikenal sebagai penemu logaritma, alat lain untuk mempermudah hitungan besar.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+**Menempel angka begitu saja.** Baris 6 dari tulang 4-7-2 berisi 2|4, 4|2, 1|2. Kalau angkanya
+ditempel jadi 244212, hasilnya keliru jauh. Satuan satu kotak dan puluhan kotak di kanannya ada di
+**diagonal yang sama**, jadi harus dijumlah dulu.
+
+**Pengali dua digit dijumlah langsung.** Untuk $\times 36$, hasil baris 3 dan baris 6 tidak bisa
+langsung dijumlah. Baris 3 mewakili $\times 30$, jadi dikali 10 dulu.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['napier-baris', 'napier-tempel', 'napier-dua-digit']} jumlah={5} />

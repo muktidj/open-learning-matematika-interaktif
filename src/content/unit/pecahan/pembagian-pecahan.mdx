@@ -1,0 +1,65 @@
+---
+id: pembagian-pecahan
+judul: "Bagi pecahan"
+ringkas: "Membagi dengan pecahan berarti bertanya: ada berapa potongan di dalamnya?"
+fase: C
+topik: bilangan
+bab: pecahan
+menit: 12
+urutan: 100
+prasyarat: [perkalian-pecahan]
+mendukung: []
+penerapan: []
+kegunaan:
+  - Menghitung berapa gelas ¼ liter yang terisi dari 2 liter air
+  - Membagi pita atau kain menjadi potongan berukuran pecahan
+  - Melengkapi keterampilan berhitung pecahan untuk aljabar
+status: draf
+---
+import HitungPecahan from '~/components/viz/HitungPecahan.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Ada **3** martabak. Setiap anak mendapat **setengah** martabak. Berapa anak yang kebagian?
+Bayangkan memotong tiap martabak jadi dua: 3 martabak menjadi 6 potong, jadi **6 anak**.
+Kita baru saja menghitung $3 \div \frac{1}{2} = 6$. Membagi, tapi hasilnya lebih besar!
+
+## Konsep
+
+Pembagian $x \div y$ bertanya: **ada berapa $y$ di dalam $x$?** Untuk pecahan pun begitu.
+$\frac{3}{2} \div \frac{1}{4}$ bertanya: ada berapa potong seperempat di dalam satu setengah?
+Satu utuh berisi 4 potong seperempat, setengah berisi 2, jadi jawabannya $4 + 2 = 6$.
+
+Cara cepatnya: **balik pecahan pembagi, lalu kalikan**.
+
+$$\frac{a}{b} \div \frac{c}{d} = \frac{a}{b} \times \frac{d}{c} \qquad \frac{3}{2} \div \frac{1}{4} = \frac{3}{2} \times \frac{4}{1} = \frac{12}{2} = 6$$
+
+Kenapa dibalik? Satu utuh memuat $\frac{d}{c}$ potong $\frac{c}{d}$. Misalnya satu utuh memuat 4 potong
+$\frac{1}{4}$. Jadi $\frac{a}{b}$ utuh memuat $\frac{a}{b} \times \frac{d}{c}$ potong.
+
+## Coba sendiri
+
+Lihat potongan $\frac{1}{4}$ ditata satu per satu di sepanjang $\frac{3}{2}$, lalu cocokkan dengan
+cara balik-dan-kali. Coba juga pembagi yang tidak pas, misalnya $\frac{3}{4} \div \frac{1}{2}$.
+
+<HitungPecahan client:visible op="÷" a={3} b={2} c={1} d={4} />
+
+<Kotak jenis="contoh" judul="Contoh: es teh untuk teman-teman">
+Ada $\frac{3}{4}$ liter es teh. Tiap gelas diisi $\frac{1}{8}$ liter. Berapa gelas?
+
+$$\frac{3}{4} \div \frac{1}{8} = \frac{3}{4} \times \frac{8}{1} = \frac{24}{4} = 6$$
+
+Enam gelas. Cek dengan akal sehat: $\frac{3}{4}$ liter = $\frac{6}{8}$ liter, jadi memang 6 kali
+$\frac{1}{8}$.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+"Pembagian selalu membuat bilangan lebih kecil." Tidak untuk pembagi kurang dari 1! $3 \div \frac{1}{2}$
+bukan $1\frac{1}{2}$. Itu jawaban untuk $3 \div 2$ (membagi **jadi dua**). Membagi **dengan setengah**
+artinya menghitung ada berapa setengah di dalam 3, yaitu 6. Dan ingat: yang dibalik adalah
+pecahan **kedua** (pembagi), bukan yang pertama.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['bagi-pecahan', 'bagi-membesar', 'bagi-cerita']} jumlah={5} />

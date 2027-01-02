@@ -1,0 +1,32 @@
+name: 🐞 Kesalahan materi
+description: Ada angka, jawaban soal, penjelasan, atau tampilan yang keliru.
+title: "[Kesalahan] "
+labels: ["kesalahan-materi"]
+body:
+  - type: markdown
+    attributes:
+      value: Terima kasih sudah membantu! Laporan sekecil apa pun sangat berarti.
+  - type: input
+    id: halaman
+    attributes:
+      label: Halaman
+      description: Alamat halamannya, mis. /unit/kpk/
+      placeholder: /unit/kpk/
+    validations:
+      required: true
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Apa yang keliru?
+      description: Tulis bagian yang salah. Kalau soal latihan, tulis soal dan jawabanmu.
+    validations:
+      required: true
+  - type: textarea
+    id: seharusnya
+    attributes:
+      label: Seharusnya bagaimana? (boleh dikosongkan)
+  - type: dropdown
+    id: peran
+    attributes:
+      label: Kamu siapa?
+      options: [Siswa, Guru, Orang tua, Mahasiswa, Lainnya]

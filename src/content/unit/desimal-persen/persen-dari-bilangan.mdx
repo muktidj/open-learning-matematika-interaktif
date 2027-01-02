@@ -1,0 +1,64 @@
+---
+id: persen-dari-bilangan
+judul: "Persen dari suatu bilangan"
+ringkas: "Menghitung 25% dari 80, dan kebalikannya."
+fase: D
+topik: bilangan
+bab: desimal-persen
+menit: 12
+urutan: 60
+prasyarat: [tiga-baju, perkalian-pecahan]
+mendukung: []
+penerapan: [diskon-dan-bunga, statistik-dasar]
+kegunaan:
+  - Menghitung potongan harga saat ada diskon
+  - Menghitung porsi tabungan dari uang saku
+  - Menjadi dasar untuk diskon, bunga, dan membaca data statistik
+status: draf
+---
+import KotakPersen from '~/components/viz/KotakPersen.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Sebuah aplikasi belanja menarik biaya layanan **10%** dari harga barang. Barangmu
+**Rp80.000**. Berapa rupiah biaya layanannya? Dan kalau 25%?
+
+## Konsep
+
+"$p\%$ **dari** sebuah bilangan" artinya $\frac{p}{100}$ **dikali** bilangan itu. Kata "dari"
+di sini sama dengan kali, seperti "setengah dari 10" = $\frac{1}{2} \times 10$.
+
+$$25\% \text{ dari } 80 = \frac{25}{100} \times 80 = 20$$
+
+Cara cepat di kepala: cari **1%** dulu (bagi 100), lalu kalikan. Atau pakai patokan:
+10% = bagi 10, 50% = separuh, 25% = seperempat.
+
+Kebalikannya juga bisa: kalau 20% dari sebuah bilangan adalah 16, maka 1% = 16 : 20 = 0,8,
+dan 100% = 80.
+
+## Coba sendiri
+
+Sekarang grid 10×10 mewakili sebuah **harga**. Satu kotak = 1% dari harga itu.
+Warnai kotaknya dan lihat berapa rupiah yang terkumpul.
+
+<KotakPersen client:visible n={25} mode="harga" harga={80000} gantiMode />
+
+<Kotak jenis="contoh" judul="Contoh: biaya layanan">
+10% dari Rp80.000: 1% = Rp80.000 : 100 = Rp800, jadi 10% = 10 × Rp800 = **Rp8.000**.
+Cara lain: 10% = bagi 10, $80.000 : 10 = 8.000$. Hasilnya sama.
+</Kotak>
+
+<Kotak jenis="contoh" judul="Contoh: berapa persen?">
+Dari 60 siswa, 15 suka matematika. Berapa persen? Bagian dibagi keseluruhan:
+$\frac{15}{60} = \frac{1}{4} = 25\%$.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+Jangan tertukar antara **bagian** dan **keseluruhan**. "20% dari suatu bilangan adalah 16" berarti
+16 itu bagian kecilnya, jadi bilangan utuhnya pasti **lebih besar** dari 16 (yaitu 80). Menghitung
+20% dari 16 = 3,2 justru menjawab pertanyaan lain.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['persen-dari', 'persen-ongkir', 'persen-berapa', 'persen-balik']} jumlah={6} />

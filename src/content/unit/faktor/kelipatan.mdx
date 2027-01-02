@@ -1,0 +1,64 @@
+---
+id: kelipatan
+judul: "Kelipatan"
+ringkas: "Kelipatan sebuah bilangan adalah hasil kali bilangan itu dengan 1, 2, 3, dan seterusnya."
+fase: B
+topik: bilangan
+bab: faktor
+menit: 10
+urutan: 10
+prasyarat: [perkalian-dasar]
+mendukung: []
+penerapan: [kpk]
+kegunaan:
+  - Memperkirakan jadwal angkot atau bus yang datang berkala
+  - Menghitung tanggal arisan atau jadwal piket berikutnya
+  - Menjadi dasar untuk mencari KPK
+status: draf
+---
+import LampuKelipatan from '~/components/viz/LampuKelipatan.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Telur di warung Bu Siti dijual per pak, isi 6 butir. Kamu butuh **20 butir** untuk membuat kue.
+Bisakah kamu membeli tepat 20 butir tanpa membuka pak?
+
+## Konsep
+
+**Kelipatan** sebuah bilangan adalah hasil kali bilangan itu dengan 1, 2, 3, 4, dan seterusnya.
+Seperti kodok yang melompat sama jauh setiap kali: tempat ia mendarat adalah kelipatannya.
+
+$$\text{Kelipatan } 6:\ 6,\ 12,\ 18,\ 24,\ 30,\ \dots$$
+
+Daftar kelipatan tidak pernah habis, dan semuanya **sama dengan atau lebih besar** dari bilangan
+awalnya. Untuk mengecek apakah 20 kelipatan 6, bagi saja: $20 : 6$ bersisa 2, jadi **bukan**.
+Kamu hanya bisa membeli 18 atau 24 butir.
+
+## Coba sendiri
+
+Lampu kuning menyala tiap $a$ langkah, lampu pink tiap $b$ langkah. Nomor tempat lampu
+menyala adalah kelipatannya. Ubah angkanya, lalu tekan ▶.
+
+<LampuKelipatan client:visible a={3} b={5} tampilKpk={false} />
+
+Perhatikan: kelipatan 2 selalu genap, kelipatan 5 selalu berakhiran 0 atau 5, dan kelipatan 10
+selalu berakhiran 0. Coba temukan pola lain!
+
+<Kotak jenis="contoh" judul="Contoh: jadwal piket">
+Dina piket kelas tiap 4 hari, mulai tanggal 4. Tanggal berapa saja ia piket bulan ini?
+Kelipatan 4: 4, 8, 12, 16, 20, 24, 28. Jadi Dina piket **7 kali**. Tanggal 30 bukan, karena
+$30 : 4$ bersisa 2.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+Kelipatan dan faktor sering tertukar arahnya. **12 adalah kelipatan 4** (karena $4 \times 3 = 12$),
+tapi **4 bukan kelipatan 12**. Kelipatan 12 adalah 12, 24, 36, … tidak ada yang lebih kecil dari 12.
+Hubungan sebaliknya punya nama sendiri: 4 adalah [faktor](/unit/faktor) dari 12.
+</Kotak>
+
+Nanti, kelipatan dua bilangan yang **sama** akan membawamu ke [KPK](/unit/kpk): kapan dua bus
+berangkat bersamaan lagi?
+
+## Latihan
+
+<Latihan client:visible jenis={['kelipatan-ke', 'kelipatan-cek', 'kelipatan-terbalik']} jumlah={6} />

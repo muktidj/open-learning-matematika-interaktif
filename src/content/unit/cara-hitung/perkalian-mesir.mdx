@@ -1,0 +1,70 @@
+---
+id: perkalian-mesir
+judul: "Perkalian cara Mesir kuno"
+ringkas: "Mengalikan hanya dengan menggandakan dan menjumlahkan, seperti juru tulis Mesir 3.500 tahun lalu."
+fase: B
+topik: bilangan
+bab: cara-hitung
+menit: 12
+urutan: 20
+prasyarat: [perkalian-dasar]
+mendukung: []
+penerapan: [pembagian-mesir]
+kegunaan:
+  - Mengalikan hanya dengan menggandakan dan menjumlahkan
+  - Memahami bahwa setiap bilangan bisa disusun dari 1, 2, 4, 8, dan seterusnya
+  - Menjadi bekal untuk memahami pembagian cara Mesir
+status: draf
+---
+import PerkalianMesir from '~/components/viz/PerkalianMesir.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Bayangkan kamu tidak hafal tabel perkalian sama sekali. Yang kamu bisa hanya **menggandakan**
+(kali 2) dan **menjumlahkan**. Bisakah kamu menghitung harga 13 bungkus nasi kucing yang masing-masing
+Rp12 ribu? Ternyata bisa, dan begitulah cara orang Mesir kuno mengalikan.
+
+## Konsep
+
+Buat dua kolom. Kolom kiri mulai dari 1, kolom kanan mulai dari 12. Gandakan keduanya terus
+selama angka kiri belum melewati 13:
+
+| kiri | kanan |
+|---|---|
+| **1** | **12** |
+| 2 | 24 |
+| **4** | **48** |
+| **8** | **96** |
+
+Pilih baris yang angka kirinya berjumlah 13: $8 + 4 + 1 = 13$. Jumlahkan angka kanannya:
+$96 + 48 + 12 = 156$. Jadi $13 \times 12 = 156$, harga 13 bungkus Rp156 ribu.
+
+## Coba sendiri
+
+Ketuk kotak di samping baris untuk mencentangnya. Bisakah kamu mencapai angka kiri yang tepat?
+Tekan **Pilih otomatis** kalau ingin melihat jawabannya.
+
+<PerkalianMesir client:visible a={13} b={12} />
+
+<Kotak jenis="sejarah" judul="Dari sejarah: Papirus Rhind">
+Cara ini tercatat di **Papirus Rhind**, gulungan matematika Mesir yang ditulis juru tulis bernama
+**Ahmes** sekitar **1550 SM**. Para juru tulis hanya perlu menggandakan dan menjumlahkan.
+Cara yang sama masih dipakai jauh kemudian, di Eropa dikenal sebagai "perkalian petani Rusia".
+</Kotak>
+
+<Kotak jenis="info" judul="Rahasia kecil: bilangan biner">
+Kenapa selalu ada pasangan baris yang pas? Karena setiap bilangan bulat bisa disusun dari
+1, 2, 4, 8, 16, … dengan **masing-masing dipakai paling banyak sekali**. Tulis 1 untuk baris yang
+dicentang dan 0 untuk yang tidak, dibaca dari baris terbawah: $13 = 8 + 4 + 1$ menjadi **1101**.
+Itu adalah 13 dalam **bilangan biner**, bahasa yang dipakai komputer. Juru tulis Mesir sudah
+memakai idenya ribuan tahun sebelum komputer ada!
+</Kotak>
+
+<Kotak jenis="hati-hati">
+Setiap baris hanya boleh dipakai **sekali**. $13 = 4 + 4 + 4 + 1$ memang benar, tapi di tabel
+hanya ada satu baris 4. Mulailah dari baris terbesar yang muat: 8, lalu sisanya 5 diisi 4, lalu 1.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['perkalian-mesir', 'perkalian-mesir-pecah']} jumlah={5} />

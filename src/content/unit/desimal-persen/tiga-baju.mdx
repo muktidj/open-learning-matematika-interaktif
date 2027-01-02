@@ -1,0 +1,70 @@
+---
+id: tiga-baju
+judul: "Pecahan ↔ desimal ↔ persen"
+ringkas: "Satu bilangan, tiga baju: 1/2 = 0,5 = 50%."
+fase: C
+topik: bilangan
+bab: desimal-persen
+menit: 12
+urutan: 50
+prasyarat: [pecahan-ke-desimal, makna-persen]
+mendukung: []
+penerapan: [persen-dari-bilangan]
+kegunaan:
+  - "Membandingkan promo \"½ harga\" dengan \"diskon 40%\""
+  - Membaca nilai rapor atau data survei dalam bentuk berbeda
+  - Menjadi dasar untuk menghitung persen dari suatu bilangan
+status: draf
+---
+import TigaBaju from '~/components/viz/TigaBaju.tsx';
+import TabelHafalan from '~/components/viz/TabelHafalan.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Kamu memakai seragam ke sekolah, batik ke kondangan, dan kaus ke pantai. Bajunya beda, orangnya
+tetap sama. Bilangan juga begitu: $\frac{1}{2}$, 0,5, dan 50% adalah **satu bilangan dengan tiga baju**.
+
+## Konsep
+
+Ketiga bentuk itu hanyalah cara menulis yang berbeda untuk **nilai yang sama**:
+
+$$\frac{1}{2} = 0{,}5 = 50\%$$
+
+- **Pecahan → desimal:** bagi pembilang dengan penyebut (atau ubah penyebut ke 10, 100, 1000).
+- **Desimal → persen:** kali 100, artinya koma geser **dua langkah ke kanan**: $0{,}375 = 37{,}5\%$.
+- **Persen → pecahan:** tulis per 100, lalu sederhanakan dengan FPB: $40\% = \frac{40}{100} = \frac{2}{5}$.
+
+Pilih baju yang paling nyaman untuk keperluanmu: pecahan untuk resep dan membagi, desimal untuk
+kalkulator dan timbangan, persen untuk membandingkan dan belanja.
+
+## Coba sendiri
+
+Geser, ketik, atau pilih pecahan. Ketiga baju selalu ikut berganti bersamaan. Coba $\frac{1}{3}$!
+
+<TigaBaju client:visible a={1} b={2} />
+
+<Kotak jenis="contoh" judul="Contoh: mana yang paling banyak?">
+Tiga toko memberi potongan berbeda: toko A "potong $\frac{3}{10}$ harga", toko B "potong 0,25 harga",
+toko C "diskon 28%". Ganti semuanya ke baju persen: A = 30%, B = 25%, C = 28%.
+Sekarang mudah dilihat: **toko A** potongannya paling besar.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+Tidak semua pecahan punya desimal yang rapi. $\frac{1}{3} = 0{,}333\ldots$ angka 3-nya berulang
+selamanya (coba [porogapit](/unit/porogapit/) 1 : 3, sisanya selalu 1). Jadi
+$\frac{1}{3} \approx 33{,}3\%$: tanda $\approx$ berarti "kira-kira", karena kita membulatkan.
+Hati-hati juga dengan jebakan $\frac{1}{4} = 0{,}4$. Itu keliru: $\frac{1}{4} = 0{,}25 = 25\%$.
+</Kotak>
+
+## Hafalan cepat
+
+Persen artinya "per seratus", jadi persen hanyalah **pecahan dari 100**: $\frac{1}{4}$ dari 100 adalah
+$100 \div 4 = 25$, maka $\frac{1}{4} = 25\%$. Beberapa pecahan muncul terus di diskon, resep, dan
+nilai ulangan. Hafalkan per keluarga: cukup ingat satu anggota, sisanya tinggal dikali atau dibagi dua.
+Pilih "Tutup persen", tebak di kepala, lalu buka satu per satu.
+
+<TabelHafalan client:visible />
+
+## Latihan
+
+<Latihan client:visible jenis={['tigabaju-ganti-baju', 'tigabaju-penyusup', 'tigabaju-berulang']} jumlah={6} />

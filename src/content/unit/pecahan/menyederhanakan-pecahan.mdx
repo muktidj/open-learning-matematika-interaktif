@@ -1,0 +1,71 @@
+---
+id: menyederhanakan-pecahan
+judul: "Menyederhanakan pecahan"
+ringkas: "Menulis pecahan dengan angka sekecil mungkin, memakai FPB."
+fase: C
+topik: bilangan
+bab: pecahan
+menit: 10
+urutan: 40
+prasyarat: [pecahan-senilai, fpb]
+mendukung: []
+penerapan: []
+kegunaan:
+  - Menyatakan bagian dengan angka yang lebih mudah dibayangkan
+  - Menuliskan jawaban pecahan dalam bentuk paling ringkas
+  - Memudahkan hitungan pecahan di materi berikutnya
+status: draf
+---
+import BatangPecahan from '~/components/viz/BatangPecahan.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+"Tadi aku makan $\frac{18}{24}$ pizza." Temanmu pasti bingung: itu banyak atau sedikit? Coba bilang
+"aku makan $\frac{3}{4}$ pizza". Langsung kebayang! Nilainya sama, tapi angkanya jauh lebih ramah.
+
+## Konsep
+
+Menyederhanakan pecahan berarti mencari pecahan senilai dengan angka **sekecil mungkin**. Caranya,
+bagi pembilang dan penyebut dengan **faktor bersama** keduanya. Supaya selesai dalam satu langkah,
+bagi dengan faktor bersama yang paling besar, yaitu **FPB**.
+
+$$\text{FPB}(18, 24) = 6 \qquad \frac{18}{24} = \frac{18 \div 6}{24 \div 6} = \frac{3}{4}$$
+
+Pecahan disebut **paling sederhana** bila FPB pembilang dan penyebutnya tinggal 1.
+
+<Kotak jenis="info" judul="Cerita besar #1: FPB untuk menyederhanakan">
+Ingat [FPB](/unit/fpb/)? Di sana FPB dipakai membagi permen ke hampers sebanyak mungkin. Di sini,
+FPB adalah ukuran "gabungan potongan" terbesar yang masih rata. Kalau kamu belum lancar mencari
+FPB, mampir dulu ke unit itu. Sebentar saja, kok.
+</Kotak>
+
+## Coba sendiri
+
+Pizza dipotong 8, diarsir 6. Tekan tombol **Gabung** untuk menyatukan potongan yang bersebelahan.
+Gabung ÷2 sudah paling sederhana karena FPB(6, 8) = 2. Coba ubah ke 12/18 dan lihat tombol mana
+yang langsung membawamu ke akhir.
+
+<BatangPecahan client:visible a={6} b={8} senilai tampilInfo maksPenyebut={24} gantiBentuk={false} />
+
+<Kotak jenis="contoh" judul="Contoh: siswa yang suka bakso">
+Di kelas ada **36** siswa, **24** suka bakso. Bagian yang suka bakso: $\frac{24}{36}$.
+Faktor 24: 1, 2, 3, 4, 6, 8, **12**, 24. Faktor 36: 1, 2, 3, 4, 6, 9, **12**, 18, 36.
+FPB-nya 12, jadi
+
+$$\frac{24}{36} = \frac{24 \div 12}{36 \div 12} = \frac{2}{3}.$$
+
+Dua dari tiga siswa suka bakso.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+Berhenti di tengah jalan. $\frac{8}{12}$ dibagi 2 menjadi $\frac{4}{6}$, dan banyak yang berhenti di
+situ. Padahal 4 dan 6 masih sama-sama bisa dibagi 2. Kalau kamu memakai FPB(8, 12) = 4 sejak awal,
+langsung dapat $\frac{2}{3}$. Cara mengecek: hitung FPB hasilmu. Kalau masih lebih dari 1, belum
+selesai.
+</Kotak>
+
+## Latihan
+
+Di sini jawaban harus **paling sederhana**. $\frac{4}{6}$ nilainya benar, tapi belum selesai.
+
+<Latihan client:visible jenis={['sederhana-fpb', 'sederhana-cari-fpb', 'sederhana-setengah-jalan', 'sederhana-cerita']} jumlah={5} />

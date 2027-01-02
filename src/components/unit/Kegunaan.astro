@@ -1,0 +1,20 @@
+---
+/** Kotak "Kenapa perlu menguasai ini?" dari frontmatter `kegunaan`. */
+interface Props { kegunaan: string[]; }
+const { kegunaan } = Astro.props;
+---
+{kegunaan.length > 0 && (
+  <section class="kegunaan kartu" id="kegunaan" aria-labelledby="judul-kegunaan">
+    <h2 id="judul-kegunaan" class="h-kegunaan">🎯 Kenapa perlu menguasai ini?</h2>
+    <ul>
+      {kegunaan.map((k) => <li>{k}</li>)}
+    </ul>
+  </section>
+)}
+<style>
+  .kegunaan { margin: 28px 0; border-left: 12px solid var(--warna, var(--stabilo)); }
+  .h-kegunaan { font-size: 24px; margin: 0 0 8px; }
+  .kegunaan ul { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .kegunaan li { position: relative; padding-left: 28px; }
+  .kegunaan li::before { content: '✓'; position: absolute; left: 4px; color: var(--benar); font-weight: 700; }
+</style>

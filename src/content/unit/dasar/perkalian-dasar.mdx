@@ -1,0 +1,67 @@
+---
+id: perkalian-dasar
+judul: "Perkalian: penjumlahan berulang"
+ringkas: "Perkalian adalah cara cepat menjumlahkan bilangan yang sama berulang kali."
+fase: A
+topik: bilangan
+bab: dasar
+menit: 10
+urutan: 10
+prasyarat: []
+mendukung: []
+penerapan: [kelipatan, perkalian-luas, kuadrat]
+kegunaan:
+  - Menghitung total harga beberapa barang yang sama saat belanja
+  - Menghitung jumlah kursi yang disusun berbaris di acara
+  - Menjadi dasar untuk kelipatan, bilangan kuadrat, dan luas
+status: draf
+---
+import ArrayTitik from '~/components/viz/ArrayTitik.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Ibu membeli **4 kotak donat**. Setiap kotak berisi **6 donat**. Berapa donat semuanya?
+Kamu bisa menghitung satu per satu sampai 24. Tapi ada cara yang jauh lebih cepat.
+
+## Konsep
+
+Kalau kita menjumlahkan bilangan yang **sama** berulang kali, kita bisa menulisnya sebagai perkalian:
+
+$$6 + 6 + 6 + 6 = 4 \times 6 = 24$$
+
+Bacanya "4 kali 6": ada **4 kelompok**, masing-masing berisi **6**. Kalau titik-titiknya disusun
+rapi menjadi 4 baris dan 6 kolom, banyaknya titik adalah **baris × kolom**. Susunan rapi seperti
+ini nanti menjadi dasar banyak hal: luas, kuadrat, sampai akar.
+
+## Coba sendiri
+
+Ubah banyak baris dan isi tiap baris. Tekan **Hitung per baris** untuk melihat penjumlahan
+berulangnya, lalu **Putar 90°**. Apakah banyak titiknya berubah?
+
+<ArrayTitik client:visible a={4} b={6} />
+
+Memutar susunan tidak menambah atau mengurangi titik. Karena itu $4 \times 6 = 6 \times 4$.
+Sifat ini disebut **komutatif** (boleh ditukar), dan sangat membantu: kalau kamu lupa $8 \times 3$,
+hitung saja $3 \times 8$.
+
+<Kotak jenis="contoh" judul="Contoh: kursi di aula">
+Kursi di aula disusun 7 baris, setiap baris 5 kursi. Jumlahnya
+$5 + 5 + 5 + 5 + 5 + 5 + 5 = 7 \times 5 = 35$ kursi. Kalau dilihat dari samping,
+susunannya jadi 5 baris berisi 7: $5 \times 7 = 35$. Sama!
+</Kotak>
+
+<Kotak jenis="contoh" judul="Contoh: kali 0 dan kali 1">
+$3 \times 1$ artinya 3 kelompok berisi 1, hasilnya 3. Tidak bertambah.
+$3 \times 0$ artinya 3 piring kosong, hasilnya 0. Malah berkurang!
+</Kotak>
+
+<Kotak jenis="hati-hati">
+Banyak orang mengira **perkalian selalu membuat bilangan lebih besar**. Untuk bilangan bulat
+yang lebih dari 1 memang begitu, tapi kali 1 hasilnya tetap, dan kali 0 hasilnya 0.
+Nanti di bab pecahan kamu akan menemukan kejutan lain: $8 \times \frac{1}{2} = 4$, lebih kecil dari 8!
+Simpan rasa penasaranmu ya.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['perkalian-dasar-ulang', 'perkalian-dasar-cerita', 'perkalian-dasar-nol-satu']} jumlah={5} />

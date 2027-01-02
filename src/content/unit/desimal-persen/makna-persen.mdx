@@ -1,0 +1,59 @@
+---
+id: makna-persen
+judul: "Makna persen (per seratus)"
+ringkas: "Persen berarti per seratus: 37% adalah 37 dari 100 kotak."
+fase: C
+topik: bilangan
+bab: desimal-persen
+menit: 10
+urutan: 40
+prasyarat: [pecahan-senilai]
+mendukung: []
+penerapan: [tiga-baju, peluang]
+kegunaan:
+  - Membaca persentase baterai HP dan sisa kuota internet
+  - Memahami arti label diskon 30% di toko
+  - Menjadi dasar untuk peluang dan perubahan bentuk bilangan
+status: draf
+---
+import KotakPersen from '~/components/viz/KotakPersen.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Baterai HP tinggal **15%**. Kuota internet sudah terpakai **80%**. Diskon **50%**. Kata "persen"
+ada di mana-mana, tapi sebenarnya artinya apa?
+
+## Konsep
+
+**Persen** berasal dari bahasa Latin *per centum*, artinya **per seratus**. Tanda % adalah cara
+singkat menulis "dibagi 100":
+
+$$37\% = \frac{37}{100}$$
+
+Bayangkan sesuatu dipotong jadi **100 kotak sama besar**. 37% berarti 37 kotak dari 100 itu.
+100% berarti semuanya, 50% berarti separuh. Karena "seratusnya" selalu sama, persen memudahkan
+kita **membandingkan** hal yang totalnya berbeda-beda. Nanti kamu akan melihat bahwa persen hanyalah
+[baju ketiga](/unit/tiga-baju/) dari pecahan dan desimal: $37\% = \frac{37}{100} = 0{,}37$.
+
+## Coba sendiri
+
+Klik atau geser di kotak untuk mewarnai. Coba warnai 25 kotak: bentuknya seperempat persegi?
+
+<KotakPersen client:visible n={37} />
+
+<Kotak jenis="contoh" judul="Contoh: nilai ulangan">
+Budi menjawab benar 18 dari 25 soal. Supaya jadi "per seratus", kalikan atas dan bawah dengan 4:
+$\frac{18}{25} = \frac{72}{100} = 72\%$. Rina menjawab benar 35 dari 50 soal:
+$\frac{35}{50} = \frac{70}{100} = 70\%$. Walau Rina menjawab lebih banyak soal dengan benar,
+**persentase** Budi sedikit lebih tinggi.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+Persen selalu **dari sesuatu**. "Kuota 10 GB, terpakai 4 GB" bukan berarti terpakai 4%, karena
+totalnya 10 GB, bukan 100 GB. Ubah dulu: $\frac{4}{10} = \frac{40}{100} = 40\%$ terpakai, jadi sisanya
+$100\% - 40\% = 60\%$.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['persen-dari-seratus', 'persen-ke-pecahan', 'persen-sisa-kuota']} jumlah={5} />

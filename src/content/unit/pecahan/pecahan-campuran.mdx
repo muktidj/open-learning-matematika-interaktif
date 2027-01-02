@@ -1,0 +1,83 @@
+---
+id: pecahan-campuran
+judul: "Pecahan campuran"
+ringkas: "Pecahan yang lebih dari satu utuh, seperti 1 1/2 martabak."
+fase: C
+topik: bilangan
+bab: pecahan
+menit: 10
+urutan: 70
+prasyarat: [makna-pecahan]
+mendukung: []
+penerapan: []
+kegunaan:
+  - Membaca takaran seperti 1½ kg tepung atau 2¼ jam
+  - Menghitung sisa kue utuh dan potongan setelah dibagi
+  - Memudahkan berhitung pecahan yang nilainya lebih dari satu
+status: draf
+---
+import BatangPecahan from '~/components/viz/BatangPecahan.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Sepulang arisan, Ibu membawa satu martabak utuh dan setengah martabak. Berapa martabak yang Ibu
+bawa? "Satu setengah", tentu. Di matematika ditulis $1\frac{1}{2}$, dan bisa juga ditulis
+$\frac{3}{2}$. Kok bisa dua-duanya?
+
+## Konsep
+
+Pecahan yang pembilangnya lebih besar dari penyebut (misalnya $\frac{7}{3}$) nilainya lebih dari 1.
+Ia bisa ditulis sebagai **pecahan campuran**: bilangan bulat ditambah pecahan biasa.
+
+- **Biasa → campuran**: bagi pembilang dengan penyebut. $7 \div 3 = 2$ sisa $1$, jadi
+  $\frac{7}{3} = 2\frac{1}{3}$ (2 utuh dan $\frac13$).
+- **Campuran → biasa**: tiap utuh berisi 3 potong, jadi 2 utuh = 6 potong, ditambah 1:
+
+$$2\frac{1}{3} = \frac{2 \times 3 + 1}{3} = \frac{7}{3}$$
+
+Campuran enak dibaca ("dua sepertiga"). Pecahan biasa enak dihitung, terutama untuk kali dan bagi.
+
+## Coba sendiri
+
+Naikkan pembilang melewati penyebut dan lihat batang kedua dan ketiga muncul. Kotak info di bawah
+menunjukkan bentuk campurannya.
+
+<BatangPecahan client:visible a={7} b={3} tampilInfo />
+
+<Kotak jenis="contoh" judul="Contoh: takaran terigu">
+Resep bolu butuh $2\frac{1}{4}$ gelas terigu, tapi takaran yang ada cuma gelas $\frac{1}{4}$.
+Berapa kali menakar? Ubah ke pecahan biasa:
+
+$$2\frac{1}{4} = \frac{2 \times 4 + 1}{4} = \frac{9}{4}$$
+
+Jadi menakar **9 kali** dengan gelas seperempat.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+$2\frac{1}{3}$ artinya $2 + \frac{1}{3}$, **bukan** $2 \times \frac{1}{3}$. Beberapa kekeliruan
+yang sering muncul:
+
+- $\frac{2+1}{3} = \frac{3}{3}$: lupa bahwa 2 utuh berisi $2 \times 3 = 6$ potong.
+- $\frac{21}{3}$: angka 2 dan 1 ditempel begitu saja.
+
+Yang benar: $\frac{2 \times 3 + 1}{3} = \frac{7}{3}$.
+</Kotak>
+
+## Menghitung dengan pecahan campuran
+
+Mau menjumlah, mengurang, mengali, atau membagi pecahan campuran? Cara paling aman: **ubah dulu
+setiap campuran jadi pecahan biasa**, hitung seperti biasa, lalu sederhanakan. Kalau hasilnya lebih
+dari 1, boleh ditulis lagi sebagai campuran.
+
+$$1\frac{1}{2} \times 2\frac{1}{3} = \frac{3}{2} \times \frac{7}{3} = \frac{21}{6} = \frac{7}{2} = 3\frac{1}{2}$$
+
+<Kotak jenis="hati-hati" judul="Jangan dihitung terpisah">
+Untuk kali dan bagi, angka utuh dan pecahannya **tidak boleh** dihitung sendiri-sendiri.
+$1\frac{1}{2} \times 2\frac{1}{3}$ bukan $(1 \times 2) + (\frac{1}{2} \times \frac{1}{3}) = 2\frac{1}{6}$.
+Bayangkan $1\frac{1}{2}$ kali $2$ saja: hasilnya $3$, jadi kali $2\frac{1}{3}$ pasti lebih dari $3$.
+Yang benar $3\frac{1}{2}$.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['campuran-ke-biasa', 'campuran-dari-biasa', 'campuran-jebakan', 'campuran-hitung']} jumlah={6} />

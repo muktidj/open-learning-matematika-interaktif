@@ -1,0 +1,20 @@
+---
+/** Kotak di dalam unit. jenis: info | hati-hati | sejarah | contoh */
+interface Props {
+  jenis?: 'info' | 'hati-hati' | 'sejarah' | 'contoh';
+  judul?: string;
+}
+const { jenis = 'info', judul } = Astro.props;
+const bawaan = { info: 'Catatan', 'hati-hati': 'Hati-hati', sejarah: 'Dari sejarah', contoh: 'Contoh' }[jenis];
+---
+<aside class:list={['kotak-info', jenis]}>
+  <h3>{judul ?? bawaan}</h3>
+  <slot />
+</aside>
+<style>
+  .sejarah { border-style: dashed; background: color-mix(in srgb, var(--bab-cara-hitung) 18%, var(--sel)); }
+  .sejarah h3::before { content: '📜 '; }
+  .contoh { background: color-mix(in srgb, var(--bab-pecahan) 14%, var(--sel)); }
+  .hati-hati { background: color-mix(in srgb, var(--pulpen) 8%, var(--sel)); }
+  aside :global(p:last-child) { margin-bottom: 0; }
+</style>

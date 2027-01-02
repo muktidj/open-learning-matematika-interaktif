@@ -1,0 +1,66 @@
+---
+id: bilangan-prima
+judul: "Bilangan prima"
+ringkas: "Bilangan yang hanya punya dua faktor: 1 dan dirinya sendiri. Kepingan dasar semua bilangan."
+fase: C
+topik: bilangan
+bab: faktor
+menit: 12
+urutan: 30
+prasyarat: [faktor]
+mendukung: []
+penerapan: [faktorisasi-prima]
+kegunaan:
+  - Mengetahui kenapa 7 atau 13 kue sulit dibagi rata ke beberapa teman
+  - Mengenal dasar cara kerja pengaman data di internet
+  - Menjadi bahan utama faktorisasi prima
+status: draf
+---
+import SaringanPrima from '~/components/viz/SaringanPrima.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+12 kue bisa ditata dengan banyak cara. Tapi **7 kue**? Coba susun jadi persegi panjang… hanya
+bisa satu baris panjang. Ada yang istimewa dari bilangan 7.
+
+## Konsep
+
+**Bilangan prima** adalah bilangan yang punya **tepat dua faktor**: 1 dan dirinya sendiri.
+Contohnya 2, 3, 5, 7, 11, 13. Bilangan yang faktornya lebih dari dua disebut **komposit**
+(misalnya $9 = 3 \times 3$). Bilangan **1 bukan prima dan bukan komposit**, karena faktornya
+cuma satu.
+
+Bilangan prima itu seperti kepingan dasar: semua bilangan lain bisa disusun dengan
+mengalikan bilangan prima, seperti yang akan kamu lihat di [pohon faktor](/unit/faktorisasi-prima).
+
+## Coba sendiri
+
+Jalankan saringan langkah demi langkah. Setiap putaran, lingkari bilangan prima berikutnya lalu
+coret semua kelipatannya. Yang tidak pernah tercoret, itulah bilangan prima.
+
+<SaringanPrima client:visible />
+
+Pindah ke mode **Susun persegi panjang**: bilangan prima hanya bisa disusun satu baris.
+
+<Kotak jenis="sejarah" judul="Saringan Eratosthenes">
+Cara menyaring ini dinamai dari **Eratosthenes**, ilmuwan Yunani kuno yang bekerja di
+Alexandria (Mesir) sekitar abad ke-3 SM. Ia juga terkenal karena menaksir keliling Bumi.
+Idenya sederhana: daripada mengecek bilangan satu per satu, buang saja semua kelipatan.
+</Kotak>
+
+<Kotak jenis="contoh" judul="Contoh: apakah 91 prima?">
+91 ganjil, dan tidak berakhiran 5. Tampaknya prima… Coba bagi dengan prima kecil:
+$91 : 3$ bersisa, $91 : 7 = 13$ habis! Jadi $91 = 7 \times 13$, **bukan prima**.
+Trik: cukup coba prima sampai sekitar $\sqrt{91}$, yaitu sampai 9. Kalau tidak ada yang habis,
+bilangan itu prima.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+**1 bukan bilangan prima.** Prima butuh tepat dua faktor, sedangkan 1 hanya punya satu.
+**Ganjil tidak sama dengan prima.** 9, 15, 21, 27, 33, dan 91 semuanya ganjil tapi komposit.
+Sebaliknya, **2 adalah prima** walaupun genap. Ia satu-satunya prima yang genap.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['prima-ya-tidak', 'prima-jebakan', 'prima-hitung']} jumlah={6} />

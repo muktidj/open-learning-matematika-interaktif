@@ -1,0 +1,66 @@
+---
+id: pecahan-senilai
+judul: "Pecahan senilai"
+ringkas: "Pecahan yang tampak berbeda tetapi nilainya sama, seperti 1/2 dan 2/4."
+fase: B
+topik: bilangan
+bab: pecahan
+menit: 10
+urutan: 30
+prasyarat: [makna-pecahan]
+mendukung: []
+penerapan: [menyederhanakan-pecahan, perbandingan]
+kegunaan:
+  - Melihat bahwa ½ pizza sama dengan 2/4 pizza
+  - Menggandakan atau membagi dua resep dengan takaran tetap seimbang
+  - Menjadi dasar untuk menyederhanakan pecahan dan perbandingan
+status: draf
+---
+import BatangPecahan from '~/components/viz/BatangPecahan.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Kamu dapat $\frac{1}{2}$ martabak. Adikmu dapat $\frac{4}{8}$ martabak yang sama besar. Adikmu
+protes: "Punyaku 4 potong, punya Kakak cuma 1!" Siapa yang sebenarnya dapat lebih banyak?
+
+## Konsep
+
+Tidak ada yang lebih banyak. Martabak adikmu hanya **dipotong lebih kecil-kecil**. Pecahan yang
+tampak berbeda tapi menunjuk jumlah yang sama disebut **pecahan senilai**.
+
+$$\frac{1}{2} = \frac{2}{4} = \frac{3}{6} = \frac{4}{8}$$
+
+Caranya: **kalikan** pembilang dan penyebut dengan bilangan yang sama. Memotong tiap bagian jadi
+$k$ potong membuat potongannya $k$ kali lebih banyak, dan potongan yang diarsir juga $k$ kali lebih
+banyak. Luasnya tetap.
+
+$$\frac{a}{b} = \frac{a \times k}{b \times k}$$
+
+## Coba sendiri
+
+Tekan **Potong lagi ×2** atau **×3**. Perhatikan pengali merah di atas dan di bawah: selalu sama.
+Lalu coba **Gabung**: membagi atas dan bawah juga menghasilkan pecahan senilai.
+
+<BatangPecahan client:visible a={1} b={2} senilai gantiBentuk={false} />
+
+<Kotak jenis="contoh" judul="Contoh: resep kue">
+Resep butuh $\frac{2}{3}$ gelas susu, tapi gelas takarmu bergaris per enam. Berapa garis yang perlu
+diisi? Penyebut 3 menjadi 6 karena dikali **2**, jadi pembilang juga dikali 2:
+
+$$\frac{2}{3} = \frac{2 \times 2}{3 \times 2} = \frac{4}{6}$$
+
+Isi sampai garis ke-4.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+Menambah atas dan bawah dengan bilangan yang sama **tidak** membuat pecahan senilai. Contohnya
+$\frac{1}{2}$ kalau ditambah 1 jadi $\frac{2}{3}$, padahal $\frac{2}{3}$ lebih besar dari setengah.
+Yang benar adalah **mengali** (atau membagi), karena itu sama dengan memotong ulang tiap bagian.
+</Kotak>
+
+Membagi atas dan bawah sampai angkanya sekecil mungkin disebut
+[menyederhanakan pecahan](/unit/menyederhanakan-pecahan/), dan alat paling cepatnya adalah FPB.
+
+## Latihan
+
+<Latihan client:visible jenis={['senilai-pembilang', 'senilai-penyebut', 'senilai-tambah']} jumlah={5} />

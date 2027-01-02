@@ -1,0 +1,64 @@
+---
+id: menaksir-akar
+judul: "Menaksir akar yang tidak bulat"
+ringkas: "√20 ada di antara 4 dan 5. Tapi lebih dekat ke mana?"
+fase: D
+topik: bilangan
+bab: akar
+menit: 12
+urutan: 30
+prasyarat: [akar-kuadrat, nilai-tempat-desimal]
+mendukung: []
+penerapan: [bentuk-akar]
+kegunaan:
+  - Memperkirakan panjang sisi ruangan tanpa kalkulator
+  - Mengecek apakah hasil akar di kalkulator masuk akal
+  - Menjadi jembatan untuk menyederhanakan bentuk akar
+status: draf
+---
+import PersegiAkar from '~/components/viz/PersegiAkar.tsx';
+import Latihan from '~/components/ui/Latihan.tsx';
+import Kotak from '~/components/unit/Kotak.astro';
+
+Kamu punya **20 ubin**, ingin membuat lantai persegi. 16 ubin jadi persegi 4 × 4, 25 ubin jadi
+5 × 5. Tapi 20? Berapa panjang sisi persegi seluas 20?
+
+## Konsep
+
+20 bukan bilangan kuadrat, jadi $\sqrt{20}$ bukan bilangan bulat. Tapi kita bisa
+**mengapitnya** di antara dua bilangan kuadrat terdekat:
+
+$$4^2 = 16 \ \lt\ 20 \ \lt\ 25 = 5^2 \quad\Rightarrow\quad 4 \lt \sqrt{20} \lt 5$$
+
+Lalu persempit dengan [persepuluhan](/unit/nilai-tempat-desimal): coba $4{,}4^2 = 19{,}36$
+(kurang) dan $4{,}5^2 = 20{,}25$ (lebih). Jadi $\sqrt{20}$ sekitar 4,4 sampai 4,5, dan lebih dekat
+ke 4,5. Nilai sebenarnya $\sqrt{20} \approx 4{,}47$, dan angka desimalnya tidak pernah berhenti.
+
+## Coba sendiri
+
+Geser tebakanmu per 0,1 dan lihat kuadratnya. Cari tebakan yang kuadratnya paling dekat ke
+banyak ubin. Lalu tekan "Tunjukkan" untuk melihat letak aslinya di garis bilangan.
+
+<PersegiAkar client:visible mode="taksir" n={20} />
+
+<Kotak jenis="contoh" judul="Contoh: taman bermain">
+Taman bermain persegi seluasnya 60 m². Kira-kira berapa sisinya?
+$7^2 = 49$ dan $8^2 = 64$, jadi sisinya antara 7 dan 8 m, lebih dekat ke 8 (60 lebih dekat ke 64).
+Coba 7,7: $7{,}7^2 = 59{,}29$. Coba 7,8: $7{,}8^2 = 60{,}84$. Jadi sisinya sekitar **7,7 m**
+($\sqrt{60} \approx 7{,}75$).
+</Kotak>
+
+<Kotak jenis="sejarah" judul="Taksiran dari Babilonia">
+Orang Babilonia kuno sudah pandai menaksir akar. Sebuah lempeng tanah liat Babilonia (dikenal
+dengan kode YBC 7289), yang umurnya diperkirakan lebih dari 3.500 tahun, mencatat taksiran
+$\sqrt{2}$ yang sangat teliti, kira-kira $1{,}41421$.
+</Kotak>
+
+<Kotak jenis="hati-hati">
+**Akar bukan dibagi 2.** $\sqrt{50}$ bukan 25, karena $25 \times 25 = 625$, jauh dari 50.
+Selalu cek dengan mengkuadratkan tebakanmu: $7^2 = 49$, jadi $\sqrt{50}$ sedikit di atas 7.
+</Kotak>
+
+## Latihan
+
+<Latihan client:visible jenis={['taksir-antara', 'taksir-dekat', 'taksir-pilih', 'taksir-desimal']} jumlah={6} />
